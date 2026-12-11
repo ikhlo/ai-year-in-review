@@ -95,7 +95,7 @@ async function main() {
       return;
     }
     try {
-      stats = await summarize(everything(), { year, now, warnings: [], sources });
+      stats = await summarize(everything(), { year, now, warnings: [], sources, extraWords: merged.flatMap(m => m.topWords) });
     } finally {
       cleanup();
     }

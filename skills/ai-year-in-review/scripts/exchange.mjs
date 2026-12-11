@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { yearRange } from './events.mjs';
 
 export const FORMAT = 'ai-year-in-review/events';
-export const VERSION = 1;
+export const VERSION = 2;
+const TOP_WORDS = 50;
 const KINDS = new Set(['prompt', 'reply', 'session', 'usage']);
 const DAY_MS = 864e5;
 
@@ -20,6 +21,13 @@ function cleanEvent(e, session) {
   for (const key of ['tokens', 'linesAdded', 'linesRemoved']) if (Number.isFinite(e[key])) out[key] = e[key];
   if (Array.isArray(e.tools)) out.tools = e.tools.filter(t => typeof t === 'string');
   if (e.polite === true) out.polite = true;
+  if (Number.isFinite(e.words)) out.words = e.words;
+  if (typeof e.oneWord === 'boolean') out.oneWord = e.oneWord;
+  if (typeof e.project === 'string' && /^[0-9a-f]{12}$/.test(e.project)) out.project = e.project; // already opaque
+  const split = e.tokenSplit;
+  if (split && ['input', 'output', 'cacheRead', 'cacheWrite'].every(k => Number.isFinite(split[k]))) {
+    out.tokenSplit = { input: split.input, output: split.output, cacheRead: split.cacheRead, cacheWrite: split.cacheWrite };
+  }
   if (session) out.session = session;
   return out;
 }
@@ -32,17 +40,20 @@ export function buildExport({ year, label, sources, events }) {
   const { start, end } = yearRange(year);
   const used = new Set();
   const clean = [];
+  const counts = new Map();
   for (const e of events) {
     if (!(e.time >= start - DAY_MS && e.time <= end + DAY_MS)) continue;
     const c = cleanEvent(e, e.session != null ? opaque(label, e.source, String(e.session)) : undefined);
     if (!c) continue;
     used.add(c.source);
+    for (const t of Array.isArray(e.terms) ? e.terms : []) if (typeof t === 'string') counts.set(t, (counts.get(t) ?? 0) + 1);
     clean.push(c);
   }
   return {
     format: FORMAT, version: VERSION, year, host: label,
     sources: sources.filter(s => used.has(s.id)).map(({ id, label: l, surface }) => ({ id, label: l, surface })),
     events: clean,
+    topWords: [...counts].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, TOP_WORDS),
   };
 }
 
@@ -55,9 +66,12 @@ export function loadExport(file, year) {
     throw new Error(`Cannot read ${file} as an export (${error.code ?? 'not valid JSON'}).`);
   }
   if (doc?.format !== FORMAT) throw new Error(`${file} is not an ai-year-in-review export.`);
-  if (doc.version !== VERSION) throw new Error(`${file} has export version ${doc.version}; this tool reads version ${VERSION}. Update both computers.`);
+  if (doc.version !== 1 && doc.version !== VERSION) throw new Error(`${file} has export version ${doc.version}; this tool reads versions 1 and ${VERSION}. Update both computers.`);
   if (doc.year !== year) throw new Error(`${file} is for ${doc.year}, but you asked for ${year}. Use --year ${doc.year}.`);
   if (!Array.isArray(doc.events) || !Array.isArray(doc.sources)) throw new Error(`${file} is damaged (no events list).`);
   const events = doc.events.map(e => cleanEvent(e, typeof e?.session === 'string' ? e.session : undefined)).filter(Boolean);
-  return { host: String(doc.host ?? 'laptop'), sources: doc.sources.filter(s => s && typeof s.id === 'string'), events };
+  const topWords = Array.isArray(doc.topWords)
+    ? doc.topWords.filter(w => Array.isArray(w) && typeof w[0] === 'string' && Number.isFinite(w[1]) && w[1] >= 0).map(([word, n]) => [word, n])
+    : [];
+  return { host: String(doc.host ?? 'laptop'), sources: doc.sources.filter(s => s && typeof s.id === 'string'), events, topWords };
 }

@@ -42,7 +42,7 @@ test('round trip, and two machines of one source are summed', async () => {
 test('bad files are rejected with a clear message', () => {
   const good = buildExport({ year: 2026, label: 'b', sources, events: events(1) });
   assert.throws(() => loadExport(save({ ...good, format: 'nope' }), 2026), /not an ai-year-in-review export/);
-  assert.throws(() => loadExport(save({ ...good, version: 2 }), 2026), /version 2/);
+  assert.throws(() => loadExport(save({ ...good, version: 3 }), 2026), /version 3/);
   assert.throws(() => loadExport(save(good), 2025), /is for 2026/);
   assert.throws(() => loadExport(save({ ...good, events: 'x' }), 2026), /damaged/);
   const junk = join(tmp(), 'j.json');
@@ -69,4 +69,41 @@ test('CLI: --export writes a file without a browser, and refuses to overwrite', 
   assert.equal(doc.host, 'test');
   assert.ok(!/secretproj|\/Users/.test(JSON.stringify(doc)));
   assert.notEqual(spawnSync(process.execPath, args, { env, encoding: 'utf8' }).status, 0);
+});
+
+test('v2 export has no terms and has topWords (top 50 only)', () => {
+  const terms = Array.from({ length: 60 }, (_, i) => `w${String(i).padStart(2, '0')}`);
+  const evs = [];
+  terms.forEach((t, i) => { for (let k = 0; k < 60 - i; k++) evs.push({ source: 'codex', kind: 'prompt', time: T, terms: [t] }); });
+  const doc = buildExport({ year: 2026, label: 'b', sources, events: evs });
+  assert.equal(doc.version, 2);
+  assert.ok(doc.events.every(e => !('terms' in e)));
+  assert.equal(doc.topWords.length, 50);
+  assert.deepEqual(doc.topWords[0], ['w00', 60]);
+  assert.ok(!JSON.stringify(doc).includes('w59'));
+});
+
+test('v1 file still loads with empty topWords', () => {
+  const v1 = { format: 'ai-year-in-review/events', version: 1, year: 2026, host: 'old', sources, events: events(2, 's') };
+  const r = loadExport(save(v1), 2026);
+  assert.equal(r.events.length, 2);
+  assert.deepEqual(r.topWords, []);
+});
+
+test('round trip keeps project, words, tokenSplit; bad values dropped', () => {
+  const split = { input: 1, output: 2, cacheRead: 3, cacheWrite: 4 };
+  const evs = [
+    { source: 'codex', kind: 'prompt', time: T, words: 7, oneWord: false, project: 'abcdef012345', terms: ['x'] },
+    { source: 'codex', kind: 'reply', time: T, tokenSplit: split },
+    { source: 'codex', kind: 'usage', time: T, tokenSplit: { ...split, output: 'x' } },
+  ];
+  const doc = buildExport({ year: 2026, label: 'b', sources, events: evs });
+  doc.topWords.push(['bad', -1], [5, 1], ['nan', NaN]);
+  const r = loadExport(save(doc), 2026);
+  assert.equal(r.events[0].project, 'abcdef012345');
+  assert.equal(r.events[0].words, 7);
+  assert.equal(r.events[0].oneWord, false);
+  assert.deepEqual(r.events[1].tokenSplit, split);
+  assert.equal(r.events[2].tokenSplit, undefined);
+  assert.deepEqual(r.topWords, [['x', 1]]);
 });
