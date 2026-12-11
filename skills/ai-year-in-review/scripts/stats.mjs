@@ -1,6 +1,7 @@
 // Turns AiEvent streams into the Stats object the slides render. 
 import { yearRange } from './events.mjs';
 import { estimateCost } from './cost.mjs';
+import { persona } from './persona.mjs';
 
 /**
  * @typedef {object} SourceStats
@@ -39,6 +40,7 @@ import { estimateCost } from './cost.mjs';
  * @property {{polite:number, topCommand:{name:string,count:number}|null,
  *   busiestDay:{time:number, prompts:number}|null, longestSession:{prompts:number}|null}} fun
  * @property {string[]} warnings
+ * @property {ReturnType<typeof persona>} persona
  */
 
 const DAY_MS = 864e5;
@@ -208,7 +210,7 @@ export async function summarize(events, { year, now = Date.now(), sources, warni
 
   const topWords = [...wordCounts].sort((a, b) => b[1] - a[1]).slice(0, 50);
 
-  return {
+  const stats = {
     year,
     through,
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -248,6 +250,8 @@ export async function summarize(events, { year, now = Date.now(), sources, warni
     },
     warnings,
   };
+  stats.persona = persona(stats);
+  return stats;
 }
 
 const sum = (list, key) => list.reduce((n, item) => n + item[key], 0);

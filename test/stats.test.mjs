@@ -160,3 +160,10 @@ test('model split and cost sum tokenSplit', async () => {
   assert.deepEqual(s.models[0].split, { input: 2000, output: 1000, cacheRead: 0, cacheWrite: 0 });
   assert.ok(s.cost === null || s.cost.totalTokens === 3000);
 });
+
+test('summarize attaches the persona last', async () => {
+  const events = Array.from({ length: 40 }, (_, i) => ({ source: 'a', kind: 'prompt', time: at(2026, 3, 1 + (i % 20), 23) }));
+  const s = await summarize(events, opts);
+  assert.equal(s.persona.adjective, 'Nocturnal');
+  assert.equal((await summarize(events.slice(0, 5), opts)).persona, null);
+});
