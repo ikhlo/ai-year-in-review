@@ -82,3 +82,18 @@ test('token_count without total_token_usage is not dropped as a duplicate', asyn
   const { events } = await collect(home);
   assert.deepEqual(events.map(e => e.tokens), [10, 20, 30]);
 });
+
+test('prompts carry word stats and a hashed cwd project', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'cx-'));
+  const dir = join(home, '.codex', 'sessions', '2026', '06', '01');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'rollout-d.jsonl'), jsonl([
+    { timestamp: iso(9), type: 'session_meta', payload: { id: 's', cwd: join(home, 'Projects', 'foo') } },
+    userMsg(iso(10), 'refactor the parser'),
+  ]));
+  const { events } = await collect(home);
+  assert.equal(events[0].words, 3);
+  assert.deepEqual(events[0].terms, ['refactor', 'parser']);
+  assert.match(events[0].project, /^[0-9a-f]{12}$/);
+  assert.ok(!JSON.stringify(events).includes('Projects'));
+});

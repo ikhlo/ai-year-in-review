@@ -1,7 +1,8 @@
 // Claude Code: prompts from history.jsonl, replies from project transcripts, stats-cache.json fills the gaps.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { countLines, isPolite, readJsonl, slashCommand, toMs, walk } from '../events.mjs';
+import { countLines, isPolite, projectId, readJsonl, slashCommand, toMs, walk } from '../events.mjs';
+import { wordStats } from '../words.mjs';
 
 export const id = 'claude-code';
 export const label = 'Claude Code';
@@ -34,7 +35,7 @@ function toolLines({ name, input }) {
   return { added: 0, removed: 0 };
 }
 
-async function* prompts(dir, warn) {
+async function* prompts(dir, home, warn) {
   const file = join(dir, 'history.jsonl');
   if (!existsSync(file)) return;
   for await (const row of readJsonl(file, warn)) {
@@ -42,7 +43,8 @@ async function* prompts(dir, warn) {
     if (!Number.isFinite(time) || typeof row.display !== 'string') continue;
     const command = slashCommand(row.display);
     if (command && SKIPPED_COMMANDS.has(command)) continue;
-    yield { source: SOURCE, kind: 'prompt', time, command, polite: isPolite(row.display), session: row.sessionId };
+    const project = projectId(row.project, home);
+    yield { source: SOURCE, kind: 'prompt', time, command, polite: isPolite(row.display), session: row.sessionId, ...wordStats(row.display), project };
   }
 }
 
@@ -117,7 +119,7 @@ function* cacheUsage(dir, transcriptTokens, warn) {
 export async function* read({ home, env, warn }) {
   const dir = env.CLAUDE_CONFIG_DIR || join(home, '.claude');
   if (!existsSync(dir)) return;
-  yield* prompts(dir, warn);
+  yield* prompts(dir, home, warn);
   const transcriptTokens = new Map();
   for await (const reply of transcriptReplies(dir, warn)) {
     const key = `${dayKey(reply.time)}|${reply.model}`;

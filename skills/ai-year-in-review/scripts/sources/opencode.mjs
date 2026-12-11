@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isPolite, slashCommand, toMs } from '../events.mjs';
+import { wordStats } from '../words.mjs';
 
 export const id = 'opencode';
 export const label = 'OpenCode';
@@ -14,12 +15,13 @@ const dataDir = ctx => join(ctx.env.XDG_DATA_HOME || join(ctx.home, '.local', 's
 function foldPart(part, acc) {
   if (part?.type === 'tool' && typeof part.tool === 'string') acc.tools.push(part.tool);
   else if (part?.type === 'text' && typeof part.text === 'string' && !part.synthetic) {
+    acc.text.push(part.text);
     if (isPolite(part.text)) acc.polite = true;
     acc.command ??= slashCommand(part.text);
   }
 }
 
-const newParts = () => ({ tools: [], polite: false, command: undefined });
+const newParts = () => ({ tools: [], polite: false, command: undefined, text: [] });
 
 function tokensOf(t) {
   if (!t || typeof t !== 'object') return 0;
@@ -32,7 +34,7 @@ function toEvent(info, session, parts) {
   const time = toMs(info?.time?.created);
   if (!Number.isFinite(time)) return undefined;
   if (info.role === 'user') {
-    const ev = { source: id, kind: 'prompt', time, session };
+    const ev = { source: id, kind: 'prompt', time, session, ...wordStats(parts.text.join('\n')) };
     if (parts.polite) ev.polite = true;
     if (parts.command) ev.command = parts.command;
     return ev;

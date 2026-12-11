@@ -26,7 +26,7 @@ const check = events => {
   assert.deepEqual(events[1].tools, ['bash', 'view']);
   for (const e of events) {
     assert.equal(e.source, id);
-    assert.ok(!JSON.stringify(e).includes('secret'));
+    assert.ok(!JSON.stringify(e, (k, v) => (k === 'terms' ? undefined : v)).includes('secret'));
   }
 };
 

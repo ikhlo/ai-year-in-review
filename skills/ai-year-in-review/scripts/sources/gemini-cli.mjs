@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { isPolite, slashCommand, toMs, walk } from '../events.mjs';
+import { wordStats } from '../words.mjs';
 
 export const id = 'gemini-cli';
 export const label = 'Gemini CLI';
@@ -62,7 +63,7 @@ export async function* read(ctx) {
       if (!Number.isFinite(time)) continue;
       if (m.type === 'user') {
         const body = textOf(m.content);
-        const ev = { source: id, kind: 'prompt', time, session };
+        const ev = { source: id, kind: 'prompt', time, session, ...wordStats(body) };
         if (isPolite(body)) ev.polite = true;
         const command = slashCommand(body);
         if (command) ev.command = command;

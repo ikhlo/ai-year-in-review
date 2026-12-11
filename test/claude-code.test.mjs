@@ -119,3 +119,17 @@ test('built-in commands are not prompts, user commands are', async () => {
   const { events } = await collect(home);
   assert.deepEqual(events.map(e => e.command), shown);
 });
+
+test('prompts carry word stats and a hashed project, never text or paths', async () => {
+  const { home, dir } = fakeHome();
+  const t = new Date(2026, 2, 3, 10).getTime();
+  writeFileSync(join(dir, 'history.jsonl'), jsonl([
+    { display: 'refactor the parser', timestamp: t, project: join(home, 'Projects', 'foo') },
+  ]));
+  const { events } = await collect(home);
+  assert.equal(events[0].words, 3);
+  assert.equal(events[0].oneWord, false);
+  assert.deepEqual(events[0].terms, ['refactor', 'parser']);
+  assert.match(events[0].project, /^[0-9a-f]{12}$/);
+  assert.ok(!JSON.stringify(events).includes('Projects'));
+});

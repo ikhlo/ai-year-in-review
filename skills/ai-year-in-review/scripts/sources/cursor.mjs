@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { isPolite, slashCommand, toMs } from '../events.mjs';
+import { wordStats } from '../words.mjs';
 
 export const id = 'cursor';
 export const label = 'Cursor';
@@ -23,8 +24,8 @@ function parse(value) {
 }
 
 function userEvent(text, time, session) {
-  const ev = { source: id, kind: 'prompt', time, session };
   const t = typeof text === 'string' ? text : '';
+  const ev = { source: id, kind: 'prompt', time, session, ...wordStats(t) };
   if (isPolite(t)) ev.polite = true;
   const command = slashCommand(t);
   if (command) ev.command = command;

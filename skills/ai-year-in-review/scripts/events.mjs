@@ -1,5 +1,6 @@
 // Shared contract between sources and stats. Every source yields AiEvent objects and nothing else.
 import { createReadStream, existsSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { PassThrough, pipeline } from 'node:stream';
 import * as zlib from 'node:zlib';
@@ -20,6 +21,10 @@ import * as zlib from 'node:zlib';
  * @property {number} [linesRemoved]
  * @property {string} [command]     Slash command name typed by the person, e.g. '/review'. Never free text.
  * @property {boolean} [polite]     The prompt said please/thanks/merci. The text itself is never kept.
+ * @property {number} [words]       Word count of a prompt. The text itself is never kept.
+ * @property {boolean} [oneWord]    The prompt was a single word.
+ * @property {string[]} [terms]     Content words of a prompt (stop words removed). In memory only, never written to disk.
+ * @property {string} [project]     12-hex hash of the working folder relative to home (see projectId). Never a path.
  * @property {string} [session]     Opaque session id, used for "longest session" only. Never shown.
  *
  * @typedef {object} SourceContext
@@ -45,6 +50,17 @@ export const isPolite = text => POLITE.test(text);
 export function slashCommand(text) {
   const match = /^\/([a-z][\w:-]{0,40})(?:\s|$)/i.exec(text.trim());
   return match ? '/' + match[1].toLowerCase() : undefined;
+}
+
+/** 12-hex hash of a folder relative to home, so the same project matches across machines. Never returns the path. */
+export function projectId(path, home) {
+  if (typeof path !== 'string') return undefined;
+  const trim = p => p.replace(/[\\/]+$/, '');
+  const full = trim(path);
+  const base = trim(home ?? '');
+  const rel = base && (full === base || full.startsWith(base + '/') || full.startsWith(base + '\\')) ? full.slice(base.length) : full;
+  const key = rel.replace(/^[\\/]+/, '');
+  return key ? createHash('sha256').update(key).digest('hex').slice(0, 12) : undefined;
 }
 
 /** Counts lines the way a diff would: '' is 0 lines, 'a' is 1, 'a\n' is 1. */

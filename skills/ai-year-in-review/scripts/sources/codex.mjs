@@ -2,7 +2,8 @@
 import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { basename, join } from 'node:path';
-import { isPolite, readJsonl, slashCommand, toMs, walk } from '../events.mjs';
+import { isPolite, projectId, readJsonl, slashCommand, toMs, walk } from '../events.mjs';
+import { wordStats } from '../words.mjs';
 
 export const id = 'codex';
 export const label = 'Codex';
@@ -34,13 +35,14 @@ function userText(content) {
     .trim();
 }
 
-function promptEvent(time, text, session) {
-  return { source: SOURCE, kind: 'prompt', time, command: slashCommand(text), polite: isPolite(text), session };
+function promptEvent(time, text, session, project) {
+  return { source: SOURCE, kind: 'prompt', time, command: slashCommand(text), polite: isPolite(text), session, ...wordStats(text), project };
 }
 
 /** Reads one rollout file into events. Prefers explicit user_message events over response_item messages. */
-async function readRollout(file, warn, seen) {
+async function readRollout(file, home, warn, seen) {
   let session = basename(file);
+  let project;
   let model;
   let lastTotal = null;
   const explicit = [];
@@ -59,14 +61,15 @@ async function readRollout(file, warn, seen) {
     const p = row?.payload;
     const time = toMs(row?.timestamp);
     if (!p || !Number.isFinite(time)) continue;
+    if (row.type === 'session_meta' || row.type === 'turn_context') project = projectId(p.cwd, home) ?? project;
     if (row.type === 'session_meta' && p.id) session = String(p.id);
     else if (row.type === 'turn_context' && p.model) model = p.model;
     else if (row.type === 'event_msg' && p.type === 'user_message' && typeof p.message === 'string') {
       const text = p.message.trim();
-      if (text && markFresh('p', time, sha(text))) explicit.push(promptEvent(time, text, session));
+      if (text && markFresh('p', time, sha(text))) explicit.push(promptEvent(time, text, session, project));
     } else if (row.type === 'response_item' && p.type === 'message' && p.role === 'user') {
       const text = userText(p.content);
-      if (text && markFresh('p', time, sha(text))) fallback.push(promptEvent(time, text, session));
+      if (text && markFresh('p', time, sha(text))) fallback.push(promptEvent(time, text, session, project));
     } else if (row.type === 'event_msg' && p.type === 'token_count') {
       const total = p.info?.total_token_usage?.total_tokens;
       const tokens = p.info?.last_token_usage?.total_tokens;
@@ -100,7 +103,7 @@ export async function* read({ home, env, warn }) {
   const seen = new Set();
   for (const file of files) {
     try {
-      yield* await readRollout(file, warn, seen);
+      yield* await readRollout(file, home, warn, seen);
     } catch {
       warn('A Codex session file could not be decompressed and was skipped');
     }
