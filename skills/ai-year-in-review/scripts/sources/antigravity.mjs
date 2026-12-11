@@ -1,0 +1,27 @@
+import { existsSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+export const id = 'antigravity';
+export const label = 'Antigravity';
+export const surface = 'ide';
+
+// Conversations are opaque protobuf, so only the file time is usable.
+export async function* read(ctx) {
+  let warned = false;
+  for (const folder of ['antigravity', 'antigravity-ide']) {
+    const dir = join(ctx.home, '.gemini', folder, 'conversations');
+    if (!existsSync(dir)) continue;
+    for (const name of readdirSync(dir)) {
+      if (!name.endsWith('.pb')) continue;
+      try {
+        const st = statSync(join(dir, name));
+        if (!st.isFile()) continue;
+        const time = st.birthtimeMs > 0 ? st.birthtimeMs : st.mtimeMs;
+        if (Number.isFinite(time)) yield { source: id, kind: 'session', time, session: name };
+      } catch {
+        if (!warned) ctx.warn('some Antigravity conversation files could not be read');
+        warned = true;
+      }
+    }
+  }
+}

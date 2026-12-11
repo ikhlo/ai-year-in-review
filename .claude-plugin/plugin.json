@@ -1,0 +1,9 @@
+{
+  "name": "ai-year-in-review",
+  "version": "0.1.0",
+  "description": "Turn your local AI assistant history (Claude Code, Codex, Gemini CLI, Cursor, Copilot, Antigravity, plus ChatGPT/claude.ai/Gemini exports) into a warm, shareable year-in-review carousel.",
+  "author": { "name": "ikhlo" },
+  "repository": "https://github.com/ikhlo/ai-year-in-review",
+  "license": "MIT",
+  "keywords": ["year-in-review", "recap", "carousel", "stats"]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "ai-year-in-review",
+  "owner": { "name": "ikhlo" },
+  "plugins": [
+    {
+      "name": "ai-year-in-review",
+      "source": "./",
+      "description": "Your year with AI assistants, as an 8-slide carousel made from local history."
+    }
+  ]
+}

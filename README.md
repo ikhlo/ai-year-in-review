@@ -1,0 +1,111 @@
+# AI Year in Review
+
+How many prompts did you send to AI this year? Which assistant got most of them? What hour do you code with an agent? How many times did you say please?
+
+This tool reads the history that your AI assistants keep on your computer and turns it into a **carousel of up to 8 slides** (1080 × 1350 PNG files plus one PDF), ready for LinkedIn or Instagram.
+
+<p align="center">
+  <img src="docs/preview/slide-01.png" width="260" alt="Cover slide: My 2026 with AI, with glossy bubbles for each assistant">
+  <img src="docs/preview/slide-02.png" width="260" alt="Bubble chart of prompts per assistant">
+  <img src="docs/preview/slide-04.png" width="260" alt="Prompts by hour of the day, with a night owl badge">
+  <br>
+  <img src="docs/preview/slide-03.png" width="260" alt="Tokens, prompts, active days and longest streak">
+  <img src="docs/preview/slide-05.png" width="260" alt="Models used, sized by number of answers">
+  <img src="docs/preview/slide-07.png" width="260" alt="Fun facts: please count, favourite command, busiest day">
+  <br>
+  <em>Example made with fictional data.</em>
+</p>
+
+## Make yours with Claude Code
+
+Paste this into Claude Code:
+
+```text
+Use https://github.com/ikhlo/ai-year-in-review to make my AI year in review from my local history and show me the slides.
+```
+
+Or install it as a plugin, then ask "make my AI year in review":
+
+```text
+/plugin marketplace add ikhlo/ai-year-in-review
+/plugin install ai-year-in-review@ai-year-in-review
+```
+
+It also works from Codex, Gemini CLI or any agent that can run a command. Point it at `skills/ai-year-in-review/SKILL.md`.
+
+## Run it yourself
+
+You need Node.js 22.15 or newer (22.5 works too, without Codex's compressed sessions) and Chrome, Chromium, Edge or Brave. There is nothing to install.
+
+```sh
+git clone --depth 1 https://github.com/ikhlo/ai-year-in-review.git
+cd ai-year-in-review
+node skills/ai-year-in-review/scripts/review.mjs
+```
+
+The slides go into `./ai-year-in-review-YYYY/`.
+
+| Option | What it does |
+| --- | --- |
+| `--year YYYY` | Pick a calendar year. The default is this year. |
+| `--out DIR` | Pick the output folder. It must be new or empty. |
+| `--import PATH` | Add a web chat export (`.zip` or folder). You can repeat it. |
+| `--only a,b` | Read only some sources, e.g. `--only claude-code,codex`. |
+| `--browser PATH` | Use a specific Chromium browser. |
+| `--save-stats FILE` | Also save the numbers as JSON. It holds counts only, never prompt text. |
+| `--stats FILE` | Draw slides from a saved JSON instead of scanning. |
+
+## What it reads
+
+Every source is optional. Missing tools are skipped without fuss.
+
+| Assistant | Where | What you get |
+| --- | --- | --- |
+| Claude Code (terminal and desktop app) | `~/.claude` | Prompts for the whole year, plus tokens, models, tools, subagents and lines changed |
+| Codex (terminal and desktop app) | `~/.codex` | Prompts, tokens, models, tools and lines changed |
+| Gemini CLI | `~/.gemini/tmp` | Prompts, tokens and models |
+| Cursor | `state.vscdb` | Prompts and models (experimental) |
+| GitHub Copilot Chat (VS Code) | `workspaceStorage/*/chatSessions` | Prompts and models (experimental) |
+| Antigravity | `~/.gemini/antigravity` | Number of conversations only, because the files are binary |
+| ChatGPT | export `.zip` via `--import` | Prompts and models |
+| claude.ai / Claude app | export `.zip` via `--import` | Prompts |
+| Gemini web | Google Takeout `.zip` via `--import` | Prompts |
+
+Web chats live on the vendor's servers, not on your computer. To include them, request an export:
+
+- ChatGPT: Settings → Data controls → Export.
+- Claude: Settings → Privacy → Export data.
+- Gemini: [Google Takeout](https://takeout.google.com) → My Activity → Gemini Apps, in JSON.
+
+Then pass the `.zip` with `--import`.
+
+### Keep a full year of Claude Code data
+
+Claude Code deletes its transcripts after 30 days by default. Your prompts survive in `history.jsonl` and older token counts survive in `/stats`'s cache, so the tool combines all three sources. Tool and line counts still only cover what is left. To keep everything for next year, add this to `~/.claude/settings.json`:
+
+```json
+{ "cleanupPeriodDays": 400 }
+```
+
+## Privacy
+
+- **It all runs locally.** It sends nothing over the network, and the browser runs headless with networking features turned off.
+- **Prompt text is never stored or shown.** It is only read to spot "please / thanks / merci" and slash command names.
+- **The slides show counts, dates, your time zone's city, model names, tool names and your top slash command.** They never show project names, file paths or conversation titles.
+- **Token totals include cached context**, so they are much larger than what you are billed. Local counts are not a bill.
+
+## How it is built
+
+- Each source is one file in `skills/ai-year-in-review/scripts/sources/`.
+- Each source yields simple events: a prompt, a reply or a session, with a time and an optional model, token count and tools.
+- `stats.mjs` sums the events.
+- `slides.html` draws the slides, and headless Chrome takes the screenshots.
+- It uses only Node built-ins.
+
+```sh
+just test   # or: node --test "test/*.test.mjs"
+```
+
+Want to add an assistant? Write one source file and one test with a fake home folder, then open a pull request.
+
+This is an independent community project, not affiliated with any AI vendor. It was inspired by [codex-year-in-review](https://github.com/anisayari/codex-year-in-review). The Fredoka font is under the [SIL Open Font License](skills/ai-year-in-review/assets/fonts/OFL-Fredoka.txt).

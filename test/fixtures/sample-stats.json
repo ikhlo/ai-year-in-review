@@ -1,0 +1,265 @@
+{
+  "year": 2026,
+  "through": 1796900000000,
+  "timeZone": "Europe/Paris",
+  "totals": {
+    "prompts": 6418,
+    "replies": 41210,
+    "sessions": 38,
+    "tokens": 2384000000,
+    "activeDays": 241,
+    "longestStreak": 37,
+    "linesAdded": 184320,
+    "linesRemoved": 61208,
+    "assistants": 6
+  },
+  "sources": [
+    {
+      "id": "claude-code",
+      "label": "Claude Code",
+      "surface": "cli",
+      "prompts": 2981,
+      "replies": 30110,
+      "sessions": 0,
+      "tokens": 2210000000,
+      "share": 0.4645,
+      "first": 1771772572137,
+      "last": 1796900000000,
+      "metrics": [
+        "prompts",
+        "tokens",
+        "models",
+        "tools",
+        "lines"
+      ]
+    },
+    {
+      "id": "chatgpt",
+      "label": "ChatGPT",
+      "surface": "web",
+      "prompts": 1544,
+      "replies": 1601,
+      "sessions": 0,
+      "tokens": 0,
+      "share": 0.2406,
+      "first": 1767400000000,
+      "last": 1796800000000,
+      "metrics": [
+        "prompts",
+        "models"
+      ]
+    },
+    {
+      "id": "codex",
+      "label": "Codex",
+      "surface": "cli",
+      "prompts": 902,
+      "replies": 8210,
+      "sessions": 0,
+      "tokens": 174000000,
+      "share": 0.1405,
+      "first": 1780000000000,
+      "last": 1796700000000,
+      "metrics": [
+        "prompts",
+        "tokens",
+        "models",
+        "tools",
+        "lines"
+      ]
+    },
+    {
+      "id": "cursor",
+      "label": "Cursor",
+      "surface": "ide",
+      "prompts": 611,
+      "replies": 640,
+      "sessions": 0,
+      "tokens": 0,
+      "share": 0.0952,
+      "first": 1768000000000,
+      "last": 1785000000000,
+      "metrics": [
+        "prompts",
+        "models"
+      ]
+    },
+    {
+      "id": "gemini-cli",
+      "label": "Gemini CLI",
+      "surface": "cli",
+      "prompts": 380,
+      "replies": 649,
+      "sessions": 0,
+      "tokens": 0,
+      "share": 0.0592,
+      "first": 1775000000000,
+      "last": 1790000000000,
+      "metrics": [
+        "prompts",
+        "models"
+      ]
+    },
+    {
+      "id": "antigravity",
+      "label": "Antigravity",
+      "surface": "ide",
+      "prompts": 0,
+      "replies": 0,
+      "sessions": 38,
+      "tokens": 0,
+      "share": 0,
+      "first": 1776000000000,
+      "last": 1789000000000,
+      "metrics": [
+        "sessions"
+      ]
+    }
+  ],
+  "hours": [
+    120,
+    64,
+    22,
+    8,
+    3,
+    2,
+    18,
+    61,
+    190,
+    402,
+    488,
+    512,
+    301,
+    344,
+    470,
+    521,
+    498,
+    433,
+    302,
+    260,
+    331,
+    402,
+    388,
+    279
+  ],
+  "weekdays": [
+    1102,
+    1180,
+    1044,
+    1010,
+    902,
+    640,
+    540
+  ],
+  "peakHour": 15,
+  "peakWeekday": 1,
+  "rhythm": "nine-to-fiver",
+  "models": [
+    {
+      "model": "claude-opus-5",
+      "vendor": "Anthropic",
+      "replies": 18200,
+      "tokens": 1400000000,
+      "weight": 0.5932
+    },
+    {
+      "model": "claude-sonnet-5",
+      "vendor": "Anthropic",
+      "replies": 7100,
+      "tokens": 610000000,
+      "weight": 0.2585
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "vendor": "OpenAI",
+      "replies": 6400,
+      "tokens": 150000000,
+      "weight": 0.1625
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "vendor": "Anthropic",
+      "replies": 4810,
+      "tokens": 200000000,
+      "weight": 0.1221
+    },
+    {
+      "model": "gpt-6",
+      "vendor": "OpenAI",
+      "replies": 1600,
+      "tokens": 0,
+      "weight": 0.0406
+    },
+    {
+      "model": "gemini-3-pro",
+      "vendor": "Google",
+      "replies": 649,
+      "tokens": 0,
+      "weight": 0.0165
+    },
+    {
+      "model": "claude-sonnet-4-6",
+      "vendor": "Anthropic",
+      "replies": 420,
+      "tokens": 0,
+      "weight": 0.0107
+    },
+    {
+      "model": "cursor-small",
+      "vendor": "Other",
+      "replies": 210,
+      "tokens": 0,
+      "weight": 0.0053
+    }
+  ],
+  "tools": [
+    {
+      "name": "Shell",
+      "count": 11230
+    },
+    {
+      "name": "Read",
+      "count": 7410
+    },
+    {
+      "name": "Edit",
+      "count": 7340
+    },
+    {
+      "name": "Search",
+      "count": 1904
+    },
+    {
+      "name": "Write",
+      "count": 880
+    },
+    {
+      "name": "Subagent",
+      "count": 412
+    },
+    {
+      "name": "Web search",
+      "count": 233
+    },
+    {
+      "name": "Web fetch",
+      "count": 190
+    }
+  ],
+  "subagents": 412,
+  "fun": {
+    "polite": 742,
+    "topCommand": {
+      "name": "/review",
+      "count": 88
+    },
+    "busiestDay": {
+      "time": 1781690400000,
+      "prompts": 214
+    },
+    "longestSession": {
+      "prompts": 96
+    }
+  },
+  "warnings": []
+}

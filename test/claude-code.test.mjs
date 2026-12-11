@@ -1,0 +1,121 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import * as source from '../skills/ai-year-in-review/scripts/sources/claude-code.mjs';
+
+const fakeHome = () => {
+  const home = mkdtempSync(join(tmpdir(), 'cc-'));
+  mkdirSync(join(home, '.claude', 'projects', 'p1'), { recursive: true });
+  return { home, dir: join(home, '.claude') };
+};
+const collect = async home => {
+  const warnings = [];
+  const events = [];
+  for await (const e of source.read({ year: 2026, home, env: {}, warn: m => warnings.push(m) })) events.push(e);
+  return { events, warnings };
+};
+const jsonl = rows => rows.map(r => (typeof r === 'string' ? r : JSON.stringify(r))).join('\n') + '\n';
+
+test('missing directory yields nothing', async () => {
+  const { events } = await collect(mkdtempSync(join(tmpdir(), 'cc-empty-')));
+  assert.deepEqual(events, []);
+});
+
+test('history: prompts kept, trivial commands skipped, broken lines tolerated', async () => {
+  const { home, dir } = fakeHome();
+  const t = new Date(2026, 2, 3, 10).getTime();
+  writeFileSync(join(dir, 'history.jsonl'), jsonl([
+    { display: 'please fix this', timestamp: t, sessionId: 's1' },
+    { display: '/exit', timestamp: t, sessionId: 's1' },
+    '{not json',
+    { display: '/review src', timestamp: t, sessionId: 's1' },
+  ]));
+  const { events } = await collect(home);
+  assert.equal(events.length, 2);
+  assert.equal(events[0].polite, true);
+  assert.equal(events[1].command, '/review');
+  assert.ok(!JSON.stringify(events).includes('src'));
+});
+
+const assistant = (id, ts, content, usage) => ({
+  type: 'assistant', timestamp: ts,
+  message: { id, model: 'claude-opus-5', usage, content },
+});
+
+test('duplicate message.id counts tokens once but merges tools and lines', async () => {
+  const { home, dir } = fakeHome();
+  const ts = new Date(2026, 4, 5, 9).toISOString();
+  const usage = { input_tokens: 1, output_tokens: 2, cache_creation_input_tokens: 3, cache_read_input_tokens: 4 };
+  writeFileSync(join(dir, 'projects', 'p1', 'a.jsonl'), jsonl([
+    assistant('m1', ts, [{ type: 'tool_use', id: 't1', name: 'Edit', input: { old_string: 'a\n', new_string: 'a\nb\nc' } }], usage),
+    assistant('m1', ts, [{ type: 'tool_use', id: 't2', name: 'Write', input: { content: 'x\ny\n' } }], usage),
+    { ...assistant('m2', ts, [], usage), message: { id: 'm2', model: '<synthetic>', usage } },
+  ]));
+  const { events } = await collect(home);
+  assert.equal(events.length, 1);
+  assert.equal(events[0].tokens, 10);
+  assert.deepEqual(events[0].tools, ['Edit', 'Write']);
+  assert.equal(events[0].linesAdded, 5);
+  assert.equal(events[0].linesRemoved, 1);
+});
+
+test('stats-cache backfills only the tokens the transcripts lack, as usage events', async () => {
+  const { home, dir } = fakeHome();
+  const ts = new Date(2026, 4, 5, 9).toISOString();
+  writeFileSync(join(dir, 'projects', 'p1', 'a.jsonl'), jsonl([
+    assistant('m1', ts, [], { input_tokens: 1, output_tokens: 1 }),
+  ]));
+  writeFileSync(join(dir, 'stats-cache.json'), JSON.stringify({
+    dailyModelTokens: [
+      { date: '2026-05-05', tokensByModel: { 'claude-opus-5': 999, 'claude-sonnet-5': 3 } },
+      { date: '2026-05-06', tokensByModel: { 'claude-opus-5': 500, 'claude-sonnet-5': 7 } },
+      { date: '2026-05-07', tokensByModel: { 'claude-opus-5': 1 } },
+    ],
+  }));
+  const { events } = await collect(home);
+  const usage = events.filter(e => e.kind === 'usage');
+  assert.equal(events.filter(e => e.kind === 'reply').length, 1);
+  assert.deepEqual(usage.map(e => [new Date(e.time).getDate(), e.model, e.tokens]), [
+    [5, 'claude-opus-5', 997], [5, 'claude-sonnet-5', 3],
+    [6, 'claude-opus-5', 500], [6, 'claude-sonnet-5', 7],
+    [7, 'claude-opus-5', 1],
+  ]);
+  assert.equal(new Date(usage[0].time).getHours(), 12);
+});
+
+test('stats-cache never goes negative when transcripts exceed the cache', async () => {
+  const { home, dir } = fakeHome();
+  const ts = new Date(2026, 4, 5, 9).toISOString();
+  writeFileSync(join(dir, 'projects', 'p1', 'a.jsonl'), jsonl([assistant('m1', ts, [], { input_tokens: 50 })]));
+  writeFileSync(join(dir, 'stats-cache.json'), JSON.stringify({
+    dailyModelTokens: [{ date: '2026-05-05', tokensByModel: { 'claude-opus-5': 10 } }],
+  }));
+  const { events } = await collect(home);
+  assert.equal(events.filter(e => e.kind === 'usage').length, 0);
+});
+
+test('tool calls and lines are counted once when a message appears in several files', async () => {
+  const { home, dir } = fakeHome();
+  const ts = new Date(2026, 4, 5, 9).toISOString();
+  const edit = { type: 'tool_use', id: 'tu1', name: 'Edit', input: { old_string: 'a', new_string: 'a\nb' } };
+  const noId = { type: 'tool_use', name: 'Bash', input: {} };
+  for (const f of ['a.jsonl', 'b.jsonl']) {
+    writeFileSync(join(dir, 'projects', 'p1', f), jsonl([assistant('m1', ts, [edit, noId], { input_tokens: 1 })]));
+  }
+  const { events } = await collect(home);
+  assert.equal(events.length, 1);
+  assert.deepEqual(events[0].tools, ['Edit', 'Bash']);
+  assert.equal(events[0].linesAdded, 2);
+});
+
+test('built-in commands are not prompts, user commands are', async () => {
+  const { home, dir } = fakeHome();
+  const t = new Date(2026, 2, 3, 10).getTime();
+  const shown = ['/review', '/ship'];
+  const hidden = ['/model', '/compact', '/usage', '/mcp', '/init', '/rewind', '/effort', '/tasks'];
+  writeFileSync(join(dir, 'history.jsonl'), jsonl([...hidden, ...shown].map(display => ({ display, timestamp: t }))));
+  const { events } = await collect(home);
+  assert.deepEqual(events.map(e => e.command), shown);
+});
