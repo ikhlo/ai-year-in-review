@@ -90,16 +90,19 @@
 
   /* Volume */
   .hero { margin-top: 64px; }
-  .hero b { display: block; font-size: 232px; line-height: .86; color: var(--blue); font-weight: 400; }
-  .hero span { display: block; font-size: 96px; line-height: 1.04; letter-spacing: -.035em; margin-top: 18px; }
+  .hero > b { display: block; font-size: 232px; line-height: .86; color: var(--blue); font-weight: 400; }
+  .hero > span { display: block; font-size: 96px; line-height: 1.04; letter-spacing: -.035em; margin-top: 18px; }
   .hero p { margin-top: 20px; font-size: 32px; line-height: 1.45; color: var(--ash); }
+  .hero p b { color: var(--ink); font-weight: 450; }
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .tile { border-radius: 16px; background: var(--stone); padding: 32px 36px; }
   .tile b { display: block; font-size: 88px; line-height: 1; letter-spacing: -.04em; font-weight: 400; }
-  .tile span { display: block; font-size: 28px; line-height: 1.35; color: var(--ash); margin-top: 12px; }
+  .tile b + span { display: block; font-size: 28px; line-height: 1.35; color: var(--ash); margin-top: 12px; }
   .tile.wide { grid-column: 1 / -1; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
   .squares { display: grid; grid-template-columns: repeat(10, 18px); gap: 6px; flex: none; }
   .squares i { width: 18px; height: 18px; background: var(--ink); }
+  .tile.cost { background: var(--wash); }
+  .tile.cost b { color: var(--blue); }
 
   /* Hours (charcoal chapter) */
   .dark { color: var(--paper); }
@@ -139,44 +142,69 @@
   .ratio { grid-column: 1 / -1; display: flex; height: 12px; padding: 0 !important; background: none !important; gap: 4px; }
   .ratio i { border-radius: 999px; }
   .label { font: 24px/1 var(--mono); letter-spacing: .02em; color: var(--dust); }
-  .tools-title { margin-top: 96px; }
-  .tools { margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
-  .tool { display: flex; align-items: baseline; gap: 18px; padding: 24px 0; border-top: 2px solid var(--hairline); font-size: 32px; min-width: 0; }
-  .tool em { font: normal 22px/1 var(--mono); color: var(--dust); }
-  .tool span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tool small { font-size: 28px; color: var(--ash); font-variant-numeric: tabular-nums; }
   .aside { margin-top: 36px; font-size: 30px; color: var(--ash); }
   .aside b { color: var(--ink); font-weight: 400; }
+  .projects { display: flex; align-items: flex-end; gap: 36px; border-radius: 16px; background: var(--stone); padding: 40px 44px 44px; }
+  .projects b { font-size: 240px; line-height: .8; font-weight: 400; }
+  .projects span { font-size: 40px; line-height: 1.2; letter-spacing: -.01em; padding-bottom: 4px; }
 
   /* Little things */
-  .facts { margin-top: 64px; border-bottom: 2px solid var(--hairline); }
-  .fact { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: end; padding: 40px 0; border-top: 2px solid var(--hairline); }
-  .fact b { font-size: 112px; line-height: .9; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .fact span { font-size: 30px; line-height: 1.4; color: var(--ash); padding-bottom: 4px; text-wrap: balance; }
-  .fact.first b { color: var(--blue); }
+  .word { margin-top: 52px; }
+  .word b { display: block; line-height: .9; font-weight: 400; color: var(--blue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .word span { display: block; margin-top: 16px; font-size: 32px; color: var(--ash); }
+  .facts { margin-top: 56px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; }
+  .fact { padding: 26px 0 28px; border-top: 2px solid var(--hairline); min-width: 0; }
+  .fact b { display: block; line-height: 1; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fact span { display: block; margin-top: 12px; font-size: 26px; line-height: 1.35; color: var(--ash); }
 
-  /* Coverage (night closing chapter) */
-  .rows { margin-top: 52px; display: grid; gap: 26px 32px; }
-  .rows.two { grid-template-columns: 1fr 1fr; }
-  .row { display: flex; gap: 22px; align-items: flex-start; min-width: 0; }
-  .row .chipbox { flex: none; width: 64px; height: 64px; border-radius: 14px; background: #1a1a1a; display: grid; place-content: center; }
-  .row .logo { width: 36px; height: 36px; font-size: 20px; }
-  .row div { min-width: 0; }
-  .row b { display: block; font-weight: 400; font-size: 30px; line-height: 1.2; }
-  .row em { display: block; font-style: normal; font-size: 20px; line-height: 1.4; color: #8a847c; margin-top: 4px; }
-  .cta { margin-top: 52px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  /* Year chart */
+  .chart { flex: 1; min-height: 0; margin-top: 56px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; border-bottom: 2px solid var(--ink); }
+  .month { display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; min-width: 0; }
+  .month em { font: normal 22px/1 var(--mono); text-align: center; color: var(--blue); margin-bottom: 12px; }
+  .stack { display: flex; flex-direction: column-reverse; gap: 3px; border-radius: 8px 8px 0 0; overflow: hidden; }
+  .stack i { min-height: 3px; }
+  .month.later { margin-bottom: 12px; border: 2px dashed var(--edge); border-radius: 8px; }
+  .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; margin-top: 16px; text-align: center; font: 22px/1 var(--mono); letter-spacing: .02em; color: var(--dust); }
+  .months .hot { color: var(--ink); }
+  .legend { display: flex; flex-wrap: wrap; gap: 18px 36px; margin-top: 44px; }
+  .legend span { display: flex; align-items: center; gap: 14px; font-size: 28px; letter-spacing: -.01em; }
+  .legend i { width: 20px; height: 20px; border-radius: 5px; }
+  .legend .logo { width: 36px; height: 36px; font-size: 20px; border-radius: 9px; }
+
+  /* Persona (the blue climax) */
+  .persona { color: #fff; }
+  .persona .top { color: rgba(255, 255, 255, .7); }
+  .persona .kicker { font-size: 40px; letter-spacing: -.01em; color: rgba(255, 255, 255, .8); }
+  .persona h1 { margin-top: 28px; line-height: .92; letter-spacing: -.045em; }
+  .persona h1 .px { letter-spacing: 0; }
+  .proofs { margin: 0; padding: 0; list-style: none; border-bottom: 2px solid rgba(255, 255, 255, .3); }
+  .proofs li { padding: 26px 0; border-top: 2px solid rgba(255, 255, 255, .3); font-size: 36px; line-height: 1.3; letter-spacing: -.01em; }
+
+  /* Coverage + CTA (night closing chapter) */
+  .prompt { position: relative; margin-top: 40px; border-radius: 16px; background: #1a1a1a; border: 2px solid #2a2a2a; padding: 34px 96px 36px 40px; font: 30px/1.45 var(--mono); color: var(--paper); }
+  .prompt .caret { color: var(--blue); margin-right: .5em; }
+  .copy { position: absolute; top: 34px; right: 36px; width: 30px; height: 34px; border: 3px solid #6b665f; border-radius: 6px; }
+  .copy::before { content: ''; position: absolute; top: -11px; left: -11px; width: 24px; height: 28px; border: 3px solid #6b665f; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0; }
+  .cta { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
   .pill { display: inline-flex; align-items: center; height: 64px; padding: 0 30px; border-radius: 999px; font-size: 28px; }
   .pill.blue { background: var(--blue); color: #fff; }
   .pill.line { border: 2px solid #3a3a3a; color: var(--paper); }
-  .note { margin-top: 22px; font-size: 21px; line-height: 1.45; color: #8a847c; max-width: 820px; }
-  .rows.dense { gap: 18px 32px; margin-top: 44px; }
-  .rows.dense .chipbox { width: 52px; height: 52px; border-radius: 12px; }
-  .rows.dense .logo { width: 30px; height: 30px; }
-  .rows.dense b { font-size: 26px; }
-  .rows.dense em { font-size: 18px; margin-top: 2px; }
-  .rows.dense ~ .cta { margin-top: 36px; }
-  .rows.dense ~ .signature { display: none; }
-  .signature { margin: auto -4px -64px; padding-top: 24px; font-size: 168px; line-height: 1; letter-spacing: -.055em; color: #222; white-space: nowrap; }
+  .coverage .label { margin-top: 40px; color: #8a847c; }
+  .rows { margin-top: 28px; display: grid; gap: 20px 32px; }
+  .rows.two { grid-template-columns: 1fr 1fr; }
+  .row { display: flex; gap: 18px; align-items: flex-start; min-width: 0; }
+  .row .chipbox { flex: none; width: 52px; height: 52px; border-radius: 12px; background: #1a1a1a; display: grid; place-content: center; }
+  .row .logo { width: 30px; height: 30px; font-size: 18px; }
+  .row div { min-width: 0; }
+  .row b { display: block; font-weight: 400; font-size: 26px; line-height: 1.2; }
+  .row em { display: block; font-style: normal; font-size: 18px; line-height: 1.4; color: #8a847c; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Many assistants: one meta line per row. */
+  .rows.dense { gap: 8px 32px; }
+  .rows.dense .chipbox { width: 44px; height: 44px; border-radius: 10px; }
+  .rows.dense .logo { width: 26px; height: 26px; }
+  .rows.dense b { font-size: 24px; }
+  .rows.dense em + em { display: none; }
+  .note { margin-top: 24px; font-size: 20px; line-height: 1.45; color: #8a847c; max-width: 860px; }
 </style>
 </head>
 <body>
@@ -200,6 +228,8 @@ const day = t => { const d = new Date(t); return `${MONTHS[d.getMonth()]} ${d.ge
 const shortDay = t => { const d = new Date(t); return `${MONTHS[d.getMonth()].slice(0, 3)} ${d.getDate()}`; };
 const hourName = h => h === 0 ? 'Midnight' : h === 12 ? 'Noon' : h < 12 ? `${h} am` : `${h - 12} pm`;
 const pct = x => `${Math.round(x * 100)}%`;
+const money = x => (x >= 100 ? `$${n(x)}` : `$${x.toFixed(2)}`);
+const SERIES = ['var(--blue)', 'var(--ink)', '#8f8981', '#c9c3bb', '#9dbcff', '#e4dfd9'];
 
 /** A bundled logo (trusted file content) for this logo name, or a one-letter tile when there is none. */
 function logo(name, label) {
@@ -224,6 +254,45 @@ function modelName(id) {
 
 const slides = [];
 const add = (cls, ground, html) => slides.push({ cls, ground, html });
+
+/** Prompts per month stacked by assistant; months after `through` stay empty. Skipped without monthly data. */
+function yearChart(s, sources) {
+  const monthly = s.monthly ?? {};
+  let series = sources.filter(x => x.prompts > 0 && monthly[x.id]?.length === 12)
+    .map(x => ({ source: x, label: x.label, values: monthly[x.id].map(v => Number(v) || 0) }));
+  if (series.length > SERIES.length) {
+    const rest = series.slice(SERIES.length - 1);
+    series = [...series.slice(0, SERIES.length - 1), { label: 'Others', values: MONTHS.map((_, m) => rest.reduce((a, x) => a + x.values[m], 0)) }];
+  }
+  const totals = MONTHS.map((_, m) => series.reduce((a, x) => a + x.values[m], 0));
+  const most = Math.max(0, ...totals);
+  if (!most) return;
+  const peak = totals.indexOf(most);
+  const lastMonth = new Date(s.through).getFullYear() > s.year ? 11 : new Date(s.through).getMonth();
+
+  // A takeover: the latest month's leader led every month since `from`, for 2+ months, after someone else led.
+  const active = totals.map((v, m) => m).filter(m => totals[m] > 0);
+  const leader = m => series.reduce((b, x) => (x.values[m] > b.values[m] ? x : b));
+  const last = leader(active.at(-1));
+  let from = active.length - 1;
+  while (from > 0 && leader(active[from - 1]) === last) from--;
+  const takeover = from > 0 && active.length - from >= 2 && last.source ? active[from] : -1;
+  const hot = takeover >= 0 ? takeover : peak;
+  // The headline assistant gets the blue and sits at the bottom of each bar.
+  const star = takeover >= 0 ? last : series[0];
+  series = [star, ...series.filter(x => x !== star)];
+  series.forEach((x, i) => { x.color = SERIES[i]; });
+
+  add('year', 'var(--paper)', `
+    <h2>${takeover >= 0
+      ? `${esc(last.label)} took over in <span class="px">${MONTHS[takeover]}</span>`
+      : `<span class="px">${MONTHS[peak]}</span> was my peak month`}</h2>
+    <p class="lede">Prompts per month, by assistant. ${takeover >= 0 ? `My busiest month was ${MONTHS[peak]}, with <b>${n(most)} prompts</b>.` : `<b>${n(most)} prompts</b> in ${MONTHS[peak]} alone.`}</p>
+    <div class="chart">${totals.map((v, m) => m > lastMonth ? '<div class="month later"></div>' : `
+      <div class="month">${m === hot ? `<em>${n(v)}</em>` : ''}<div class="stack" style="height:${(v / most) * 88}%">${series.filter(x => x.values[m] > 0).map(x => `<i style="flex:${x.values[m]} 0 0;background:${x.color}"></i>`).join('')}</div></div>`).join('')}</div>
+    <div class="months">${MONTHS.map((x, m) => `<span${m === hot ? ' class="hot"' : ''}>${x.slice(0, 3)}</span>`).join('')}</div>
+    <div class="legend">${series.map(x => `<span><i style="background:${x.color}"></i>${x.source ? sourceLogo(x.source) : ''}${esc(x.label)}</span>`).join('')}</div>`);
+}
 
 function build(s) {
   s.year = Number(s.year);
@@ -252,18 +321,23 @@ function build(s) {
         ${x.prompts ? `<b class="share px">${pct(x.share)}</b>` : `<b class="share quiet">${n(x.sessions)} sessions</b>`}
       </div>`).join('')}</div>`);
 
+  yearChart(s, sources);
+
   const tokens = big(t.tokens);
   const streak = Math.min(t.longestStreak, 60);
+  const eq = t.tokens && s.tokenEquivalent?.times > 0 ? s.tokenEquivalent : null;
+  const cost = t.tokens && s.cost?.usd >= 0.01 ? s.cost : null;
   add('volume', 'var(--paper)', `
     <h2>How much we talked</h2>
     <div class="hero">${t.tokens
-      ? `<b class="px">${tokens.value}</b><span>${tokens.unit ? tokens.unit + ' tokens' : 'tokens'}</span><p>Read and written by the models, where the tools log them.</p>`
+      ? `<b class="px">${tokens.value}</b><span>${tokens.unit ? tokens.unit + ' tokens' : 'tokens'}</span><p>Read and written by the models, incl. cache.${eq ? `<br>As much text as <b>${esc(eq.label)}${eq.times > 1 ? `, ${n(eq.times)} times over` : ''}</b>.` : ''}</p>`
       : `<b class="px">${n(t.replies)}</b><span>answers</span><p>Replies from the models.</p>`}</div>
     <div class="fill"></div>
-    <div class="tiles">
+    <div class="tiles">${cost ? `
+      <div class="tile wide cost"><div><b>≈ <span class="px">${money(cost.usd)}</span></b><span>at API prices${cost.pricedTokens < cost.totalTokens ? ', for the models I could price' : ''}</span></div></div>` : ''}
       <div class="tile"><b>${n(t.prompts)}</b><span>prompts I sent</span></div>
-      <div class="tile"><b>${n(t.activeDays)}</b><span>days with at least one prompt</span></div>
-      <div class="tile wide"><div><b>${n(t.longestStreak)} days</b><span>my longest streak in a row</span></div><div class="squares" style="grid-template-columns:repeat(${Math.min(streak, 10)},18px)">${'<i></i>'.repeat(streak)}</div></div>
+      <div class="tile"><b>${n(t.activeDays)}</b><span>${cost ? `active days, ${n(t.longestStreak)} in a row at best` : 'days with at least one prompt'}</span></div>${cost ? '' : `
+      <div class="tile wide"><div><b>${n(t.longestStreak)} days</b><span>my longest streak in a row</span></div><div class="squares" style="grid-template-columns:repeat(${Math.min(streak, 10)},18px)">${'<i></i>'.repeat(streak)}</div></div>`}
     </div>`);
 
   const top = Math.max(...s.hours, 1);
@@ -297,42 +371,65 @@ function build(s) {
         </div>`).join('')}</div>`);
   }
 
-  const tools = s.tools ?? []; // dropped from stats; the code slide is redrawn later
-  if (t.linesAdded || t.linesRemoved || tools.length) {
+  const projects = t.projects ?? 0;
+  if (t.linesAdded || t.linesRemoved || projects) {
     const sum = t.linesAdded + t.linesRemoved || 1;
     add('code', 'var(--paper)', `
-      <h2>What the agents built</h2>
-      ${t.linesAdded || t.linesRemoved ? `<div class="lines">
+      <h2>What we built</h2>
+      ${t.linesAdded || t.linesRemoved ? `<p class="lede">Lines changed by the coding agents${s.linesSince ? ` since ${day(s.linesSince)}` : ''}.</p>
+      <div class="lines">
         <div class="add"><b class="px">+${n(t.linesAdded)}</b><span>lines added</span></div>
         <div><b class="px">−${n(t.linesRemoved)}</b><span>lines removed</span></div>
         <div class="ratio"><i style="flex:${t.linesAdded / sum};background:var(--blue)"></i><i style="flex:${t.linesRemoved / sum};background:var(--ink)"></i></div>
-      </div>` : '<p class="lede">No code edits were logged, but the agents kept busy.</p>'}
-      ${tools.length ? `<p class="label tools-title">Tools they reached for most</p>
-      <div class="tools" style="grid-template-rows:repeat(${Math.ceil(Math.min(tools.length, 8) / 2)},auto);grid-auto-flow:column">${tools.slice(0, 8).map((x, i) => `<div class="tool"><em>[${String(i + 1).padStart(2, '0')}]</em><span>${esc(x.name)}</span><small>${n(x.count)}</small></div>`).join('')}</div>` : ''}
-      ${s.subagents ? `<p class="aside"><b>${n(s.subagents)}</b> jobs handed off to subagents.</p>` : ''}`);
+      </div>` : ''}
+      ${s.subagents ? `<p class="aside"><b>${n(s.subagents)}</b> jobs handed off to subagents.</p>` : ''}
+      <div class="fill"></div>
+      ${projects ? `<div class="projects"><b class="px">${n(projects)}</b><span>project${projects === 1 ? '' : 's'} I worked on with AI</span></div>` : ''}`);
   }
 
-  const f = s.fun;
+  const f = s.fun ?? {};
+  const word = f.topWord?.word ? f.topWord : null;
   const facts = [
+    f.avgWords > 0 && [n(f.avgWords), 'words per prompt, on average'],
+    Math.round(f.oneWordShare * 100) > 0 && [pct(f.oneWordShare), 'of my prompts were one word'],
     f.polite && [n(f.polite), 'times I said please or thank you'],
     f.topCommand && [esc(f.topCommand.name), `my go-to command, used ${n(f.topCommand.count)} times`],
     f.busiestDay && [shortDay(f.busiestDay.time), `my busiest day, ${n(f.busiestDay.prompts)} prompts`],
     f.longestSession && [n(f.longestSession.prompts), 'prompts in my longest conversation'],
   ].filter(Boolean);
-  if (facts.length >= 2) {
+  if (facts.length + (word ? 1 : 0) >= 2) {
+    // Font sizes from the text length so long values shrink instead of being cut.
+    const fit = (text, width, max) => Math.round(Math.min(max, width / (0.6 * String(text).length)));
     add('fun', 'var(--paper)', `
       <h2>The little things</h2>
-      <div class="facts">${facts.map(([value, label], i) => `<div class="fact${i === 0 ? ' first' : ''}"><b class="px" style="font-size:${Math.round(Math.max(56, Math.min(112, 430 / (0.56 * value.length))))}px">${value}</b><span>${label}</span></div>`).join('')}</div>`);
+      ${word ? `<div class="word"><b class="px" style="font-size:${fit(word.word, 900, 220)}px">${esc(word.word)}</b><span>my favorite word, typed ${n(word.count)} times</span></div>` : ''}
+      ${word ? '<div class="fill"></div>' : ''}
+      <div class="facts">${facts.map(([value, label]) => `<div class="fact"><b class="px" style="font-size:${fit(value.replace(/&#\d+;/g, '_'), 420, 88)}px">${value}</b><span>${label}</span></div>`).join('')}</div>`);
+  }
+
+  const who = s.persona;
+  if (who?.title) {
+    const title = String(who.title);
+    const adjective = String(who.adjective ?? '');
+    const at = adjective ? title.indexOf(adjective) : -1;
+    const longest = Math.max(...title.split(/\s+/).map(w => w.length));
+    add('persona', 'var(--blue)', `
+      <p class="kicker">This year with AI, I was</p>
+      <h1 style="font-size:${Math.round(Math.min(176, 900 / (0.64 * longest)))}px">${at < 0 ? esc(title)
+        : `${esc(title.slice(0, at))}<span class="px">${esc(adjective)}</span>${esc(title.slice(at + adjective.length))}`}</h1>
+      <div class="fill"></div>
+      <ul class="proofs">${(who.proofs ?? []).slice(0, 3).map(p => `<li>${esc(p)}</li>`).join('')}</ul>`);
   }
 
   add('coverage dark', 'var(--night)', `
-    <h2>Where these numbers come from</h2>
-    <p class="lede">Counted on my own computer. No prompt text left it.</p>
-    <div class="rows${sources.length > 4 ? ' two' : ''}${sources.length > 6 ? ' dense' : ''}">${sources.map(x => `<div class="row"><span class="chipbox">${sourceLogo(x)}</span><div><b>${esc(x.label)}</b><em>${SURFACES[x.surface] ?? ''}, ${shortDay(x.first)} to ${shortDay(x.last)}</em><em>${x.metrics.map(esc).join(', ')}</em></div></div>`).join('')}</div>
-    <div class="cta"><span class="pill blue">Make your own</span><span class="pill line">${REPO}</span></div>
-    ${sources.some(x => x.id === 'claude-code') ? '<p class="note">Claude Code deletes chats after 30 days. Set cleanupPeriodDays to 400 in its settings to keep a full year of token counts.</p>' : ''}
-    <div class="signature">year in review</div>`);
-
+    <h2>Make your <span class="px">own</span></h2>
+    <p class="lede">Paste this into your coding agent. It reads the history on your computer and draws these slides.</p>
+    <div class="prompt"><span class="copy"></span><span class="caret">&gt;</span>Use ${REPO}<br>to make my AI year in review</div>
+    <div class="cta"><span class="pill blue">${REPO}</span><span class="pill line">Runs on your computer</span></div>
+    <div class="fill"></div>
+    <p class="label">Where my numbers come from</p>
+    <div class="rows${sources.length > 2 ? ' two' : ''}${sources.length > 6 ? ' dense' : ''}">${sources.map(x => `<div class="row"><span class="chipbox">${sourceLogo(x)}</span><div><b>${esc(x.label)}</b><em>${SURFACES[x.surface] ?? ''}, ${shortDay(x.first)} to ${shortDay(x.last)}</em><em>${x.metrics.map(esc).join(', ')}</em></div></div>`).join('')}</div>
+    ${sources.some(x => x.id === 'claude-code') ? '<p class="note">Claude Code deletes chats after 30 days. Set cleanupPeriodDays to 400 in its settings to keep a full year of token counts.</p>' : ''}`);
   const total = slides.length;
   document.body.innerHTML = slides.map((x, i) => `
     <section class="slide ${x.cls}" style="--ground:${x.ground}">

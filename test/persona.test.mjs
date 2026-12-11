@@ -59,6 +59,7 @@ test('deterministic', () => {
 
 test('older stats without word fields still get a clean persona', () => {
   const sample = JSON.parse(readFileSync(new URL('./fixtures/sample-stats.json', import.meta.url), 'utf8'));
+  for (const k of ['oneWordShare', 'avgWords', 'topWord']) delete sample.fun[k];
   const p = persona(sample);
   assert.match(p.title, /^The [A-Z][\w-]+ [A-Z][\w -]+$/);
   assert.ok(p.proofs.length >= 2 && p.proofs.length <= 3);

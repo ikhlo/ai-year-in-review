@@ -5,13 +5,17 @@ How many prompts did you send to AI this year? Which assistant got most of them?
 This tool reads the history that your AI assistants keep on your computer and turns it into a **carousel of up to 10 slides** (1080 × 1350 PNG files plus one PDF), ready for LinkedIn or Instagram.
 
 <p align="center">
-  <img src="docs/preview/slide-01.png" width="260" alt="Cover slide: My 2026 with AI, with the logo of each assistant">
-  <img src="docs/preview/slide-02.png" width="260" alt="Share of prompts per assistant, with logos">
-  <img src="docs/preview/slide-04.png" width="260" alt="Prompts by hour of the day, with a night owl badge">
+  <img src="docs/preview/slide-01.png" width="170" alt="Cover slide: My 2026 with AI, with the logo of each assistant">
+  <img src="docs/preview/slide-02.png" width="170" alt="Share of prompts per assistant, with logos">
+  <img src="docs/preview/slide-03.png" width="170" alt="Prompts per month stacked by assistant: Codex took over in October">
+  <img src="docs/preview/slide-04.png" width="170" alt="2.4 billion tokens, a long book series 1,629 times over, and about $1,187 at API prices">
+  <img src="docs/preview/slide-05.png" width="170" alt="Prompts by hour of the day and by weekday, with a 9-to-5er badge">
   <br>
-  <img src="docs/preview/slide-03.png" width="260" alt="Tokens, prompts, active days and longest streak">
-  <img src="docs/preview/slide-05.png" width="260" alt="Models used, sized by number of answers">
-  <img src="docs/preview/slide-07.png" width="260" alt="Fun facts: please count, favourite command, busiest day">
+  <img src="docs/preview/slide-06.png" width="170" alt="Models used, grouped by maker">
+  <img src="docs/preview/slide-07.png" width="170" alt="Lines added and removed by the coding agents, and 23 projects">
+  <img src="docs/preview/slide-08.png" width="170" alt="Little things: favorite word deploy, words per prompt, one-word prompts, please count">
+  <img src="docs/preview/slide-09.png" width="170" alt="Persona slide in blue: The Polyglot Diplomat, with three proofs">
+  <img src="docs/preview/slide-10.png" width="170" alt="Closing slide: the prompt to paste into your coding agent, the repo link and the data sources">
   <br>
   <em>Example made with fictional data.</em>
 </p>

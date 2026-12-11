@@ -11,7 +11,8 @@
     "longestStreak": 37,
     "linesAdded": 184320,
     "linesRemoved": 61208,
-    "assistants": 6
+    "assistants": 6,
+    "projects": 23
   },
   "sources": [
     {
@@ -116,6 +117,92 @@
       ]
     }
   ],
+  "monthly": {
+    "claude-code": [
+      0,
+      60,
+      220,
+      330,
+      420,
+      450,
+      470,
+      380,
+      351,
+      150,
+      110,
+      40
+    ],
+    "chatgpt": [
+      260,
+      240,
+      210,
+      180,
+      160,
+      130,
+      110,
+      90,
+      54,
+      50,
+      40,
+      20
+    ],
+    "codex": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      20,
+      40,
+      60,
+      90,
+      260,
+      280,
+      152
+    ],
+    "cursor": [
+      120,
+      140,
+      130,
+      100,
+      70,
+      36,
+      15,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "gemini-cli": [
+      0,
+      0,
+      0,
+      60,
+      110,
+      120,
+      70,
+      20,
+      0,
+      0,
+      0,
+      0
+    ],
+    "antigravity": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
   "hours": [
     120,
     64,
@@ -212,40 +299,16 @@
       "weight": 0.0053
     }
   ],
-  "tools": [
-    {
-      "name": "Shell",
-      "count": 11230
-    },
-    {
-      "name": "Read",
-      "count": 7410
-    },
-    {
-      "name": "Edit",
-      "count": 7340
-    },
-    {
-      "name": "Search",
-      "count": 1904
-    },
-    {
-      "name": "Write",
-      "count": 880
-    },
-    {
-      "name": "Subagent",
-      "count": 412
-    },
-    {
-      "name": "Web search",
-      "count": 233
-    },
-    {
-      "name": "Web fetch",
-      "count": 190
-    }
-  ],
+  "linesSince": 1793000000000,
+  "cost": {
+    "usd": 1187.42,
+    "pricedTokens": 2300000000,
+    "totalTokens": 2384000000
+  },
+  "tokenEquivalent": {
+    "label": "a long book series",
+    "times": 1629
+  },
   "subagents": 412,
   "fun": {
     "polite": 742,
@@ -259,7 +322,23 @@
     },
     "longestSession": {
       "prompts": 96
+    },
+    "oneWordShare": 0.14,
+    "avgWords": 18.4,
+    "topWord": {
+      "word": "deploy",
+      "count": 312
     }
   },
-  "warnings": []
+  "warnings": [],
+  "persona": {
+    "title": "The Polyglot Diplomat",
+    "adjective": "Polyglot",
+    "noun": "Diplomat",
+    "proofs": [
+      "5 assistants in rotation",
+      "12% of prompts say please or thanks",
+      "214 prompts in one day, 8x the usual"
+    ]
+  }
 }
