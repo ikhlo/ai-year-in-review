@@ -81,7 +81,7 @@ The slides go into `./ai-year-in-review-YYYY/`.
 9. Your persona
 10. Coverage of what was read, and a prompt to make your own
 
-Cost is shown as "≈ $X at API prices". It is an estimate from list prices for the tokens counted, never money you spent: subscriptions and cached context make the real bill very different. The persona is a playful label picked from your two strongest habits (`--no-persona` hides it). The favorite word is the word you type most in prompts, and the go-to command is your most-used slash command (`--no-top-word` hides both).
+Cost is shown as "≈ $X at API prices". It is an estimate from list prices for the tokens counted, never money you spent: subscriptions and cached context make the real bill very different. The persona is a playful label picked from your two strongest habits (`--no-persona` hides it). The favorite word is the word you type most in prompts, and the go-to command is your most-used slash command, built-in ones like `/rewind` included (`--no-top-word` hides both).
 
 ## What it reads
 
@@ -90,6 +90,7 @@ Every source is optional. Missing tools are skipped without fuss.
 | Assistant | Where | What you get |
 | --- | --- | --- |
 | Claude Code (terminal and desktop app) | `~/.claude` | Prompts for the whole year, plus tokens, models, tools, subagents and lines changed |
+| Claude Cowork (Claude Desktop agent mode) | `Claude/local-agent-mode-sessions` in the Claude Desktop folder (macOS `~/Library/Application Support`, Windows `%APPDATA%`, Linux `~/.config`) | Prompts, tokens, models, tools and lines changed |
 | Codex (terminal and desktop app) | `~/.codex` | Prompts, tokens, models, tools and lines changed |
 | Gemini CLI | `~/.gemini/tmp` | Prompts, tokens and models |
 | Cursor | `state.vscdb` | Prompts and models (experimental) |

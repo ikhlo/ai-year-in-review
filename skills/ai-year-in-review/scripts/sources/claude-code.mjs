@@ -1,14 +1,14 @@
 // Claude Code: prompts from history.jsonl, replies from project transcripts, stats-cache.json fills the gaps.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { countLines, isPolite, projectId, readJsonl, slashCommand, toMs, walk } from '../events.mjs';
+import { PLUMBING_COMMANDS, countLines, isPolite, projectId, readJsonl, slashCommand, toMs, walk } from '../events.mjs';
 import { promptWords } from '../words.mjs';
 
 export const id = 'claude-code';
 export const label = 'Claude Code';
 export const surface = 'cli';
 
-// Built-in Claude Code commands are not prompts; user, skill and plugin commands (/review, /ship) are kept.
+// Built-in Claude Code commands are not prompts (they only feed the go-to command); user, skill and plugin commands (/review, /ship) are kept.
 const SKIPPED_COMMANDS = new Set(`/exit /quit /clear /login /logout /resume /usage /cost /model /config /status /help /doctor
   /compact /context /permissions /memory /mcp /hooks /agents /plugin /plugins /ide /theme /vim /terminal-setup /upgrade
   /release-notes /bug /feedback /export /add-dir /init /rewind /stats /fast /effort /privacy-settings /output-style
@@ -42,14 +42,17 @@ async function* prompts(dir, home, warn) {
     const time = toMs(row?.timestamp);
     if (!Number.isFinite(time) || typeof row.display !== 'string') continue;
     const command = slashCommand(row.display);
-    if (command && SKIPPED_COMMANDS.has(command)) continue;
+    if (command && SKIPPED_COMMANDS.has(command)) {
+      if (!PLUMBING_COMMANDS.has(command)) yield { source: SOURCE, kind: 'command', time, command };
+      continue;
+    }
     const project = projectId(row.project, home);
     yield { source: SOURCE, kind: 'prompt', time, command, polite: isPolite(row.display), session: row.sessionId, ...promptWords(row.display), project };
   }
 }
 
 /** Yields one reply per message.id; usage is counted once, tool calls are gathered once per tool_use id. */
-async function* transcriptReplies(dir, warn) {
+export async function* transcriptReplies(dir, warn, source = SOURCE) {
   const files = walk(join(dir, 'projects'), name => name.endsWith('.jsonl'));
   const replies = new Map();
   const seenBlocks = new Map();
@@ -69,7 +72,7 @@ async function* transcriptReplies(dir, warn) {
           input: u.input_tokens ?? 0, output: u.output_tokens ?? 0,
           cacheRead: u.cache_read_input_tokens ?? 0, cacheWrite: u.cache_creation_input_tokens ?? 0,
         };
-        reply = { source: SOURCE, kind: 'reply', time, model: msg.model, tokens, tokenSplit, tools: [], linesAdded: 0, linesRemoved: 0 };
+        reply = { source, kind: 'reply', time, model: msg.model, tokens, tokenSplit, tools: [], linesAdded: 0, linesRemoved: 0 };
         replies.set(msg.id, reply);
         seenBlocks.set(reply, new Set());
       }

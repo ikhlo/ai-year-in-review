@@ -40,7 +40,7 @@ test('unreadable entry does not crash', async () => {
   const { events } = await run(home);
   assert.ok(events.length <= 1);
 });
-test('CLI: prompts from history.jsonl, one session per .db, slash commands skipped', async () => {
+test('CLI: prompts from history.jsonl, one session per .db, slash commands counted as commands, not prompts', async () => {
   const home = mkdtempSync(join(tmpdir(), 'ag-'));
   const cli = join(home, '.gemini', 'antigravity-cli');
   mkdirSync(join(cli, 'conversations'), { recursive: true });
@@ -58,6 +58,9 @@ test('CLI: prompts from history.jsonl, one session per .db, slash commands skipp
   assert.ok(!JSON.stringify(events).includes('secret') && !JSON.stringify(events).includes('please'));
   const stats = await summarize(events, { year: 2026, now: new Date(2026, 11, 1).getTime(), sources: [{ id, label, surface }] });
   assert.equal(stats.sources[0].sessions, 1);
+  assert.deepEqual(events.filter(e => e.kind === 'command').map(e => e.command), ['/model']);
+  assert.deepEqual(stats.fun.topCommand, { name: '/model', count: 1 });
+  assert.equal(stats.totals.prompts, 1);
 });
 
 test('history prompts carry words and a hashed project, never raw text or path', async () => {

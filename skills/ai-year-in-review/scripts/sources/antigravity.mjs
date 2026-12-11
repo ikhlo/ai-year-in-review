@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { isPolite, projectId, readJsonl, toMs } from '../events.mjs';
+import { PLUMBING_COMMANDS, isPolite, projectId, readJsonl, slashCommand, toMs } from '../events.mjs';
 
 import { promptWords } from '../words.mjs';
 
@@ -18,7 +18,12 @@ export async function* read(ctx) {
   if (existsSync(history)) {
     for await (const row of readJsonl(history, ctx.warn)) {
       const time = toMs(row?.timestamp);
-      if (row?.type === 'slash_command' || !Number.isFinite(time) || typeof row.display !== 'string') continue;
+      if (!Number.isFinite(time) || typeof row?.display !== 'string') continue;
+      if (row.type === 'slash_command') {
+        const command = slashCommand(row.display);
+        if (command && !PLUMBING_COMMANDS.has(command)) yield { source: id, kind: 'command', time, command };
+        continue;
+      }
       yield { source: id, kind: 'prompt', time, polite: isPolite(row.display), session: row.conversationId, ...promptWords(row.display), project: projectId(row.workspace, ctx.home) };
     }
   }

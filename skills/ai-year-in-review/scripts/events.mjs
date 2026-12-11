@@ -6,13 +6,15 @@ import { PassThrough, pipeline } from 'node:stream';
 import * as zlib from 'node:zlib';
 
 /**
- * @typedef {'prompt'|'reply'|'session'|'usage'} EventKind
+ * @typedef {'prompt'|'reply'|'session'|'usage'|'command'} EventKind
  *
  * @typedef {object} AiEvent
  * @property {string} source        Source id, e.g. 'claude-code'.
  * @property {EventKind} kind       'prompt' = one message typed by the person, 'reply' = one model response,
  *                                  'session' = a conversation seen only as a whole (no per-message data),
- *                                  'usage' = tokens/model only, not a reply; used for back-filled aggregates.
+ *                                  'usage' = tokens/model only, not a reply; used for back-filled aggregates,
+ *                                  'command' = a built-in slash command (e.g. /rewind): counted for the go-to command only,
+ *                                  never as a prompt. Carries just `source`, `time` and `command`.
  * @property {number} time          Epoch milliseconds.
  * @property {string} [model]       Model id as logged, e.g. 'claude-opus-5', 'gpt-6.2-sol'.
  * @property {number} [tokens]      Total tokens of one reply (input + output + cache), already deduplicated.
@@ -43,6 +45,10 @@ import * as zlib from 'node:zlib';
  */
 
 const POLITE = /\b(please|pls|thanks|thank you|thx|merci|s'il te pla[iî]t|stp|svp|danke|gracias|por favor)\b/i;
+
+/** Built-in commands that are pure plumbing: never the go-to command, never emitted as 'command' events. */
+export const PLUMBING_COMMANDS = new Set(`/exit /quit /login /logout /help /status /doctor /config /usage /cost /upgrade
+  /rate-limit-options /terminal-setup /bug /feedback /privacy-settings /release-notes /export`.split(/\s+/));
 
 /** @param {string} text */
 export const isPolite = text => POLITE.test(text);

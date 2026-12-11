@@ -8,7 +8,7 @@ export const VERSION = 2;
 const TOP_WORDS = 50;
 const WORD = /^[\p{L}\p{N}'’-]{1,30}$/u;
 const MAX_COUNT = 1e9;
-const KINDS = new Set(['prompt', 'reply', 'session', 'usage']);
+const KINDS = new Set(['prompt', 'reply', 'session', 'usage', 'command']);
 const DAY_MS = 864e5;
 
 /** Opaque, stable session id: raw ids can embed file paths, so only a salted hash leaves the machine. */

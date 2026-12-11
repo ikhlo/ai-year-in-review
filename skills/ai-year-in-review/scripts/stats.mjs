@@ -1,5 +1,5 @@
 // Turns AiEvent streams into the Stats object the slides render. 
-import { yearRange } from './events.mjs';
+import { PLUMBING_COMMANDS, yearRange } from './events.mjs';
 import { estimateCost } from './cost.mjs';
 import { persona } from './persona.mjs';
 
@@ -127,6 +127,10 @@ export async function summarize(events, { year, now = Date.now(), sources, warni
     if (!(e.time >= start && e.time <= through)) continue;
     const src = perSource.get(e.source);
     if (!src) continue;
+    if (e.kind === 'command') {
+      if (e.command && !PLUMBING_COMMANDS.has(e.command)) commands.set(e.command, (commands.get(e.command) ?? 0) + 1);
+      continue;
+    }
     src.seen++;
     src.first = Math.min(src.first, e.time);
     src.last = Math.max(src.last, e.time);
@@ -155,7 +159,7 @@ export async function summarize(events, { year, now = Date.now(), sources, warni
       days.set(key, day);
       if (e.session) sessionPrompts.set(e.session, (sessionPrompts.get(e.session) ?? 0) + 1);
       if (e.polite) polite++;
-      if (e.command) commands.set(e.command, (commands.get(e.command) ?? 0) + 1);
+      if (e.command && !PLUMBING_COMMANDS.has(e.command)) commands.set(e.command, (commands.get(e.command) ?? 0) + 1);
     }
     if (e.kind === 'reply') src.replies++;
     if (e.session) src.has.add('sessions');

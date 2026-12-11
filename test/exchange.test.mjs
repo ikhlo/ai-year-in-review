@@ -131,3 +131,10 @@ test('merged words are summed, and carried into a new export', async () => {
   const doc = buildExport({ year: 2026, label: 'b', sources, events: [{ source: 'codex', kind: 'prompt', time: T, terms: ['page'] }], extraWords: extra });
   assert.deepEqual(doc.topWords, [['page', 8]]);
 });
+
+test('command events survive export and merge', () => {
+  const doc = buildExport({ year: 2026, label: 'b', sources, events: [{ source: 'codex', kind: 'command', time: T, command: '/rewind' }] });
+  assert.deepEqual(doc.events, [{ source: 'codex', kind: 'command', time: T, command: '/rewind' }]);
+  const loaded = loadExport(save(doc), 2026);
+  assert.equal(loaded.events[0].command, '/rewind');
+});

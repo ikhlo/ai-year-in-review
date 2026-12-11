@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Claude Cowork source: prompts, tokens, models and tools from Claude Desktop's agent mode.
 - Antigravity CLI (`agy`): prompts and conversations are now read from `~/.gemini/antigravity-cli`.
 - OpenCode source (experimental): legacy JSON storage and the SQLite database.
 - GitHub Copilot CLI source (experimental). The VS Code source is now labelled "Copilot (VS Code)".
@@ -22,6 +23,7 @@
 - Export format is now v2; v1 files still load.
 
 ### Fixed
+- The go-to command now counts built-in commands like `/rewind` and `/resume` (not plumbing like `/exit`), and Antigravity CLI commands. They still do not count as prompts.
 - Tiny shares show "<1%" instead of "0%", and the persona says "assistants used regularly" so it no longer contradicts the cover count.
 - Lines changed and tools are no longer presented as the whole year.
 - The cost note now shows whenever some models could not be priced, and Gemini CLI tokens are priced.

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { summarize } from '../skills/ai-year-in-review/scripts/stats.mjs';
 import * as source from '../skills/ai-year-in-review/scripts/sources/claude-code.mjs';
 
 const fakeHome = () => {
@@ -143,7 +144,22 @@ test('built-in commands are not prompts, user commands are', async () => {
   const hidden = ['/model', '/compact', '/usage', '/mcp', '/init', '/rewind', '/effort', '/tasks'];
   writeFileSync(join(dir, 'history.jsonl'), jsonl([...hidden, ...shown].map(display => ({ display, timestamp: t }))));
   const { events } = await collect(home);
-  assert.deepEqual(events.map(e => e.command), shown);
+  assert.deepEqual(events.filter(e => e.kind === 'prompt').map(e => e.command), shown);
+  // Built-ins still feed the go-to command, except plumbing like /usage.
+  assert.deepEqual(events.filter(e => e.kind === 'command').map(e => e.command),
+    ['/model', '/compact', '/mcp', '/init', '/rewind', '/effort', '/tasks']);
+});
+
+test('go-to command counts built-ins: /rewind x3 beats custom x2, /exit never wins, prompts unaffected', async () => {
+  const { home, dir } = fakeHome();
+  const t = new Date(2026, 2, 3, 10).getTime();
+  const rows = [...Array(5).fill('/exit'), ...Array(3).fill('/rewind'), ...Array(2).fill('/low-priority')];
+  writeFileSync(join(dir, 'history.jsonl'), jsonl(rows.map(display => ({ display, timestamp: t }))));
+  const { events } = await collect(home);
+  const stats = await summarize(events, { year: 2026, now: new Date(2026, 11, 1).getTime(), sources: [{ id: source.id, label: source.label, surface: source.surface }] });
+  assert.deepEqual(stats.fun.topCommand, { name: '/rewind', count: 3 });
+  assert.equal(stats.totals.prompts, 2);
+  assert.equal(stats.totals.activeDays, 1);
 });
 
 test('prompts carry word stats and a hashed project, never text or paths', async () => {
