@@ -35,3 +35,8 @@ test('projectId ignores home prefix and trailing slash, no path in output', () =
   assert.equal(projectId('', '/Users/a'), undefined);
   assert.equal(projectId('C:\\Users\\a\\p', 'C:\\Users\\a'), projectId('/x/p', '/x'));
 });
+
+test('claude code placeholders are not words', () => {
+  const t = wordStats('[Pasted text #1 +80 lines] fix the [Image #2] layout').terms;
+  assert.deepEqual(t.sort(), ['fix', 'layout']);
+});

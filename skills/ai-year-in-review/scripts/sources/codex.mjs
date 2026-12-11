@@ -46,8 +46,17 @@ function userText(content) {
     .trim();
 }
 
+/** What the person typed: Codex wraps attachments and references around it, and its auto-reviewer and automations send synthetic prompts, with the request after a marker. */
+function typedText(text) {
+  if (/^\s*(The following is the Codex agent history|<heartbeat>)/.test(text)) return '';
+  const marker = text.indexOf('## My request:');
+  const typed = marker >= 0 ? text.slice(marker + '## My request:'.length) : text;
+  if (marker < 0 && /^\s*#{1,2} (Files mentioned|Referenced)/.test(text)) return '';
+  return typed.replace(/<\/?image\b[^>]{0,300}>/g, ' ');
+}
+
 function promptEvent(time, text, session, project) {
-  return { source: SOURCE, kind: 'prompt', time, command: slashCommand(text), polite: isPolite(text), session, ...wordStats(text), project };
+  return { source: SOURCE, kind: 'prompt', time, command: slashCommand(text), polite: isPolite(text), session, ...wordStats(typedText(text)), project };
 }
 
 /** Reads one rollout file into events. Prefers explicit user_message events over response_item messages. */

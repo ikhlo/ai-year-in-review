@@ -114,3 +114,16 @@ test('token split: cached input is carved out of input, reasoning stays in outpu
   assert.equal(Object.values(withSplit.tokenSplit).reduce((a, b) => a + b), withSplit.tokens);
   assert.equal(without.tokenSplit, undefined);
 });
+
+test('word stats count only what was typed, not attachments or references', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'cx-'));
+  const dir = join(home, '.codex', 'sessions', '2026', '06', '01');
+  mkdirSync(dir, { recursive: true });
+  const wrapped = '\n# Files mentioned by the user:\n\n## a.png: /tmp/a.png\nImage attachment: true\n\n## My request:\nfix layout';
+  const refOnly = '\n## Referenced ChatGPT conversation:\nlong untrusted preview text';
+  writeFileSync(join(dir, 'rollout-e.jsonl'), jsonl([userMsg(iso(9), wrapped), userMsg(iso(10), refOnly)]));
+  const { events } = await collect(home);
+  assert.equal(events.length, 2);
+  assert.deepEqual(events.map(e => e.words), [2, 0]);
+  assert.deepEqual(events[0].terms, ['fix', 'layout']);
+});

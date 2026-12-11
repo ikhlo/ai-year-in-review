@@ -13,7 +13,7 @@ export const STOP_WORDS = new Set(list(`
   aux ces ses son sa mon ton leur leurs plus moins très tres comme fait fais faire faut peux peut peuvent veux veut
   voudrais pourrais pourriez aussi alors donc car dont ici cela ceci tes mes vos nos elle elles ils eux lui
   être etre avoir suis sommes êtes etes avez avons ai as été
-  bien oui non don didn doesn isn wasn aren won couldn wouldn shouldn hasn haven hadn weren
+  bien oui non par etc peu deux don didn doesn isn wasn aren won couldn wouldn shouldn hasn haven hadn weren
 `));
 
 const CODE_WORDS = new Set(list(`
@@ -21,6 +21,8 @@ const CODE_WORDS = new Set(list(`
 `));
 
 // Tokens holding a path separator or a URL are dropped; split on whitespace (a regex here backtracks quadratically).
+// Claude Code placeholders such as [Image #1] and [Pasted text #2 +80 lines]; bounded so it stays linear.
+const PLACEHOLDER = /\[[^\]\n]{0,80}#\d+[^\]\n]{0,80}\]/g;
 const isNoise = token => /[/\\]/.test(token);
 const WORD = /\p{L}+/gu;
 
@@ -30,7 +32,7 @@ const WORD = /\p{L}+/gu;
  * @returns {{ words: number, oneWord: boolean, terms: string[] }}
  */
 export function wordStats(text) {
-  const found = list(String(text ?? '')).filter(t => !isNoise(t)).join(' ').match(WORD) ?? [];
+  const found = list(String(text ?? '').replace(PLACEHOLDER, ' ')).filter(t => !isNoise(t)).join(' ').match(WORD) ?? [];
   const terms = found
     .map(w => w.toLowerCase())
     .filter(w => w.length >= 3 && !STOP_WORDS.has(w) && !CODE_WORDS.has(w));
