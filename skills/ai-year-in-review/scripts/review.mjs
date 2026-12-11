@@ -21,13 +21,13 @@ const HELP = `node review.mjs [options]
   --merge FILE       Add an export made on another computer. Repeatable.
   --browser PATH     Chrome, Chromium or Edge to draw with
   --stats FILE       Draw from a saved stats JSON instead of scanning (for previews)
-  --save-stats FILE  Also save the computed stats JSON (aggregates only, no prompt text)
+  --save-stats FILE  Also save the computed stats JSON (counts, plus your favorite word and go-to command)
   --no-cost          Leave out the API cost estimate
   --no-persona       Leave out the persona slide
-  --no-top-word      Leave out your favorite word (the only text on the slides)
+  --no-top-word      Leave out your favorite word and go-to command (the only typed text on the slides)
 
 Several computers: run --export on each other computer, copy the files over, then pass them with --merge.
-Everything is read locally. The slides contain counts, model names and your favorite word only (--no-top-word hides it).`;
+Everything is read locally. The slides contain counts, model names, your favorite word and your go-to command only (--no-top-word hides both).`;
 
 /** Runs each source in turn; a source that crashes is reported and skipped, never fatal. */
 async function* allEvents(jobs, warn) {
@@ -92,7 +92,7 @@ async function main() {
         const doc = buildExport({ year, label: values.label ?? 'laptop', sources, events, extraWords: merged.flatMap(m => m.topWords) });
         writeFileSync(resolve(values.export), JSON.stringify(doc), { flag: 'wx' });
         for (const message of warnings) console.warn('warning: ' + message);
-        console.log(`Saved ${doc.events.length} events from ${doc.sources.length} source(s) to ${values.export}. It holds counts only, no prompt text.`);
+        console.log(`Saved ${doc.events.length} events from ${doc.sources.length} source(s) to ${values.export}. It holds counts, times, model names, project hashes and your 50 most-typed words, but no prompts.`);
       } finally {
         cleanup();
       }
@@ -112,7 +112,10 @@ async function main() {
   delete stats.topWords;
   if (values['no-cost']) stats.cost = null;
   if (values['no-persona']) stats.persona = null;
-  if (values['no-top-word'] && stats.fun) stats.fun.topWord = null;
+  if (values['no-top-word'] && stats.fun) {
+    stats.fun.topWord = null;
+    stats.fun.topCommand = null;
+  }
   if (values['save-stats']) {
     writeFileSync(values['save-stats'], JSON.stringify(stats, null, 2), { flag: 'wx' });
   }

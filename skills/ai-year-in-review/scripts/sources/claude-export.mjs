@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TOO_LARGE_MESSAGE, isPolite, isTooLong, toMs } from '../events.mjs';
+import { promptWords } from '../words.mjs';
 
 export const id = 'claude-ai';
 export const label = 'Claude (web & app)';
@@ -47,7 +48,7 @@ export async function* read(ctx) {
         skipped++;
         continue;
       }
-      if (m.sender === 'human') yield { source: id, kind: 'prompt', time, polite: isPolite(textOf(m)), session };
+      if (m.sender === 'human') yield { source: id, kind: 'prompt', time, polite: isPolite(textOf(m)), session, ...promptWords(textOf(m)) };
       else if (m.sender === 'assistant') yield { source: id, kind: 'reply', time, session };
     }
   }

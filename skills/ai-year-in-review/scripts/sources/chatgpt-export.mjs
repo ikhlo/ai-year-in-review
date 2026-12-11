@@ -2,6 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TOO_LARGE_MESSAGE, isPolite, isTooLong, toMs } from '../events.mjs';
+import { promptWords } from '../words.mjs';
 
 export const id = 'chatgpt';
 export const label = 'ChatGPT';
@@ -76,7 +77,7 @@ export async function* read(ctx) {
         if (msg.metadata?.is_visually_hidden_from_conversation) continue;
         const time = [toMs(msg.create_time), toMs(convo.create_time)].find(Number.isFinite);
         if (time === undefined) continue;
-        if (role === 'user') yield { source: id, kind: 'prompt', time, polite: isPolite(partsText(msg)), session };
+        if (role === 'user') yield { source: id, kind: 'prompt', time, polite: isPolite(partsText(msg)), session, ...promptWords(partsText(msg)) };
         else yield { source: id, kind: 'reply', time, model: msg.metadata?.model_slug, session };
       }
     }

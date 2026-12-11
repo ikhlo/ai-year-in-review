@@ -382,7 +382,7 @@ function build(s) {
         <div><b class="px">−${n(t.linesRemoved)}</b><span>lines removed</span></div>
         <div class="ratio"><i style="flex:${t.linesAdded / sum};background:var(--blue)"></i><i style="flex:${t.linesRemoved / sum};background:var(--ink)"></i></div>
       </div>` : ''}
-      ${s.subagents ? `<p class="aside"><b>${n(s.subagents)}</b> jobs handed off to subagents.</p>` : ''}
+      ${s.subagents ? `<p class="aside"><b>${n(s.subagents)}</b> jobs handed off to subagents${s.linesSince ? ` since ${day(s.linesSince)}` : ''}.</p>` : ''}
       <div class="fill"></div>
       ${projects ? `<div class="projects"><b class="px">${n(projects)}</b><span>project${projects === 1 ? '' : 's'} I worked on with AI</span></div>` : ''}`);
   }

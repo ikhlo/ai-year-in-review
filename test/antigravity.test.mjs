@@ -59,3 +59,14 @@ test('CLI: prompts from history.jsonl, one session per .db, slash commands skipp
   const stats = await summarize(events, { year: 2026, now: new Date(2026, 11, 1).getTime(), sources: [{ id, label, surface }] });
   assert.equal(stats.sources[0].sessions, 1);
 });
+
+test('history prompts carry words and a hashed project, never raw text or path', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'ag-'));
+  const cli = join(home, '.gemini', 'antigravity-cli');
+  mkdirSync(cli, { recursive: true });
+  writeFileSync(join(cli, 'history.jsonl'), JSON.stringify({ display: 'refactor banana parser', timestamp: 1772000000000, conversationId: 'c1', workspace: join(home, 'secretproj') }) + '\n');
+  const { events } = await run(home);
+  assert.deepEqual(events[0].terms, ['refactor', 'banana', 'parser']);
+  assert.match(events[0].project, /^[0-9a-f]{12}$/);
+  assert.ok(!JSON.stringify(events).includes('secretproj'));
+});

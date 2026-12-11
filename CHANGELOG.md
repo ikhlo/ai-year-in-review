@@ -15,7 +15,6 @@
 - Prompt word stats and your favorite word.
 - A prompt to make your own carousel on the last slide.
 - `--no-cost`, `--no-persona` and `--no-top-word` flags.
-- Export format v2 carries word and token details; v1 files still load.
 
 ### Changed
 - New slide design: light editorial style with Inter and Pixelify Sans, flat panels and one blue accent, replacing the pastel clay look.
@@ -24,6 +23,10 @@
 
 ### Fixed
 - Lines changed and tools are no longer presented as the whole year.
+- The cost note now shows whenever some models could not be priced, and Gemini CLI tokens are priced.
+- The lines period starts where every source has data, so it no longer over-claims.
+- Word stats now cover Antigravity CLI, ChatGPT, claude.ai, Gemini web and Copilot (VS Code).
+- `--no-top-word` also hides your go-to command, and the privacy notes say exactly what each file holds.
 
 ## [0.1.0] - 2026-12-11
 

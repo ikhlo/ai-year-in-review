@@ -8,7 +8,7 @@ export const STOP_WORDS = new Set(list(`
   whose when where why how with without from into onto over under about after before above below again also just only
   very more most some such own same too its our out off both each few other another been get got gets make makes let
   lets use used using want need needs like one two see look sure yes okay ask please pls thanks thank thx
-  merci stp svp
+  merci stp svp aujourd hui
   les des une est sont pas pour que qui quoi quel quelle dans sur avec sans vous nous tout tous toute toutes mais ont
   aux ces ses son sa mon ton leur leurs plus moins très tres comme fait fais faire faut peux peut peuvent veux veut
   voudrais pourrais pourriez aussi alors donc car dont ici cela ceci tes mes vos nos elle elles ils eux lui

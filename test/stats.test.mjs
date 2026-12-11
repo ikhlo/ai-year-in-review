@@ -158,7 +158,8 @@ test('model split and cost sum tokenSplit', async () => {
     { source: 'a', kind: 'reply', time: at(2026, 3, 2), model: 'claude-opus-4-5', tokens: 1500, tokenSplit: split },
   ], opts);
   assert.deepEqual(s.models[0].split, { input: 2000, output: 1000, cacheRead: 0, cacheWrite: 0 });
-  assert.ok(s.cost === null || s.cost.totalTokens === 3000);
+  assert.equal(s.cost.totalTokens, 3000);
+  assert.ok(s.cost.usd > 0);
 });
 
 test('summarize attaches the persona last', async () => {
@@ -166,4 +167,22 @@ test('summarize attaches the persona last', async () => {
   const s = await summarize(events, opts);
   assert.equal(s.persona.adjective, 'Nocturnal');
   assert.equal((await summarize(events.slice(0, 5), opts)).persona, null);
+});
+
+test('cost totalTokens counts models without a split, so the caveat shows', async () => {
+  const s = await summarize([
+    { source: 'a', kind: 'reply', time: at(2026, 3, 1), model: 'gemini-9-unknown', tokens: 1e9 },
+    { source: 'a', kind: 'reply', time: at(2026, 3, 2), model: 'claude-opus-4-5', tokens: 1000, tokenSplit: { input: 1000, output: 0, cacheRead: 0, cacheWrite: 0 } },
+  ], opts);
+  assert.equal(s.cost.pricedTokens, 1000);
+  assert.equal(s.cost.totalTokens, 1e9 + 1000);
+});
+
+test('linesSince ignores zero-line events and uses the latest source start', async () => {
+  const s = await summarize([
+    { source: 'a', kind: 'reply', time: at(2026, 2, 1), linesAdded: 0, linesRemoved: 0 },
+    { source: 'a', kind: 'reply', time: at(2026, 3, 1), linesAdded: 5 },
+    { source: 'b', kind: 'reply', time: at(2026, 5, 1), linesRemoved: 2 },
+  ], opts);
+  assert.equal(s.linesSince, at(2026, 5, 1));
 });

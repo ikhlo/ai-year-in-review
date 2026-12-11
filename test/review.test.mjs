@@ -16,6 +16,7 @@ function savedStats(extra) {
   writeFileSync(join(dir, 'rollout-1.jsonl'), [
     line('session_meta', { id: 'abc', cwd: '/Users/me/proj' }),
     line('turn_context', { model: 'gpt-5' }),
+    ...Array.from({ length: 2 }, () => line('event_msg', { type: 'user_message', message: '/review' })),
     ...Array.from({ length: 5 }, () => line('event_msg', { type: 'user_message', message: 'please refactor banana parser' })),
     line('event_msg', { type: 'token_count', info: { last_token_usage: { input_tokens: 1000, output_tokens: 500, cached_input_tokens: 0 } } }),
   ].join('\n'));
@@ -30,9 +31,11 @@ test('--no-cost, --no-persona, --no-top-word null their fields; topWords never s
   const base = savedStats([]);
   assert.ok(!('topWords' in base));
   assert.ok(base.fun.topWord, 'control run has a top word');
+  assert.ok(base.fun.topCommand, 'control run has a top command');
   const off = savedStats(['--no-cost', '--no-persona', '--no-top-word']);
   assert.equal(off.cost, null);
   assert.equal(off.persona, null);
   assert.equal(off.fun.topWord, null);
+  assert.equal(off.fun.topCommand, null);
   assert.ok(!('topWords' in off));
 });

@@ -28,6 +28,8 @@ const check = events => {
   assert.deepEqual(events.map(e => e.kind), ['prompt', 'reply', 'reply']);
   assert.equal(events[0].polite, true);
   assert.equal(events[1].tokens, 20);
+  assert.deepEqual(events[1].tokenSplit, { input: 8, output: 8, cacheRead: 4, cacheWrite: 0 });
+  assert.ok(!('tokenSplit' in events[2]));
   assert.equal(events[1].model, 'gemini-3-pro');
   assert.deepEqual(events[1].tools, ['read_file']);
   assert.equal(events[2].tokens, 99);

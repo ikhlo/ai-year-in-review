@@ -27,7 +27,8 @@ test('claude: yields prompts and replies without text', async () => {
     ['claude-ai', 'reply', 'u-1'],
   ]);
   assert.equal(events[0].polite, true);
-  assert.ok(!JSON.stringify(events).includes('secret'));
+  assert.ok(!JSON.stringify(events).includes('merci secret'));
+  assert.deepEqual(events[0].terms, ['secret']);
 });
 
 test('claude: matches only its own format', () => {

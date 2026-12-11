@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { isPolite, readJsonl, toMs } from '../events.mjs';
+import { isPolite, projectId, readJsonl, toMs } from '../events.mjs';
+
+import { promptWords } from '../words.mjs';
 
 export const id = 'antigravity';
 export const label = 'Antigravity';
@@ -17,7 +19,7 @@ export async function* read(ctx) {
     for await (const row of readJsonl(history, ctx.warn)) {
       const time = toMs(row?.timestamp);
       if (row?.type === 'slash_command' || !Number.isFinite(time) || typeof row.display !== 'string') continue;
-      yield { source: id, kind: 'prompt', time, polite: isPolite(row.display), session: row.conversationId };
+      yield { source: id, kind: 'prompt', time, polite: isPolite(row.display), session: row.conversationId, ...promptWords(row.display), project: projectId(row.workspace, ctx.home) };
     }
   }
   const cliDir = join(cli, 'conversations');

@@ -68,13 +68,12 @@ export function estimateCost(models) {
   let usd = 0;
   let pricedTokens = 0;
   let totalTokens = 0;
-  for (const { model, split } of models) {
-    if (!split) continue;
-    const tokens = sum(split);
-    totalTokens += tokens;
-    const price = priceFor(model);
+  for (const { model, split, tokens: all } of models) {
+    const splitTokens = split ? sum(split) : 0;
+    totalTokens += Math.max(all ?? 0, splitTokens);
+    const price = split && priceFor(model);
     if (!price) continue;
-    pricedTokens += tokens;
+    pricedTokens += splitTokens;
     usd += (split.input * price.input + split.output * price.output + split.cacheRead * price.cacheRead + split.cacheWrite * price.cacheWrite) / 1e6;
   }
   return pricedTokens > 0 ? { usd, pricedTokens, totalTokens } : null;

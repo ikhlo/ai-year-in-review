@@ -108,7 +108,7 @@ const FILLERS = [
   { skip: 'relentless', ok: s => s.totals.longestStreak >= 3, line: s => `${num(s.totals.longestStreak)}-day streak` },
   { ok: () => true, line: s => `${num(s.totals.prompts)} prompts in total` },
   { skip: 'bursty', ok: s => s.fun?.busiestDay?.prompts > 0, line: s => `${num(s.fun.busiestDay.prompts)} prompts on the busiest day` },
-  { ok: s => s.totals.activeDays > 0, line: s => `${num(s.totals.activeDays)} active days` },
+  { skip: 'relentless', ok: s => s.totals.activeDays > 0, line: s => `${num(s.totals.activeDays)} active days` },
 ];
 
 /**

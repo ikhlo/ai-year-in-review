@@ -45,7 +45,8 @@ test('chatgpt: walks active branch only, falls back to conversation time, skips 
   ]);
   assert.equal(events[0].polite, true);
   assert.equal(events[0].session, 'c1');
-  assert.ok(!JSON.stringify(events).includes('secret'));
+  assert.ok(events.every(e => !('text' in e)) && !JSON.stringify(events).includes('secret '));
+  assert.ok(events[0].terms.length > 0, 'prompt words are counted');
 });
 
 test('chatgpt: matches only its own format', () => {

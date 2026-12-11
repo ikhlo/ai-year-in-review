@@ -23,6 +23,15 @@ function tokensOf(t) {
   return total > 0 ? total : undefined;
 }
 
+/** Cached tokens are inside input; thoughts bill as output, tool tokens as input. Null when it does not add up to the total. */
+function splitOf(t, tokens) {
+  if (!t || typeof t !== 'object') return null;
+  const n = k => Number(t[k]) || 0;
+  const cacheRead = Math.min(n('cached'), n('input'));
+  const split = { input: n('input') - cacheRead + n('tool'), output: n('output') + n('thoughts'), cacheRead, cacheWrite: 0 };
+  return split.input + split.output + split.cacheRead === tokens ? split : null;
+}
+
 /** Whole-file JSON first, then line by line. Returns {sessionId, messages, broken}. */
 function parseSession(text) {
   try {
@@ -73,6 +82,8 @@ export async function* read(ctx) {
         if (m.model) ev.model = m.model;
         const tokens = tokensOf(m.tokens);
         if (tokens) ev.tokens = tokens;
+        const tokenSplit = tokens && splitOf(m.tokens, tokens);
+        if (tokenSplit) ev.tokenSplit = tokenSplit;
         const tools = Array.isArray(m.toolCalls) ? m.toolCalls.map(c => c?.name).filter(Boolean) : [];
         if (tools.length) ev.tools = tools;
         yield ev;

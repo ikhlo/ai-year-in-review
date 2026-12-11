@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
 import { isPolite, toMs, walk } from '../events.mjs';
+import { promptWords } from '../words.mjs';
 
 export const id = 'gemini-web';
 export const label = 'Gemini (web)';
@@ -43,8 +44,9 @@ export async function* read(ctx) {
       if (!folderIsGemini && !itemIsGemini(item)) continue;
       const time = toMs(item?.time);
       if (!Number.isFinite(time)) continue;
-      // Titles are "Prompted <text>" (localized); only the polite flag survives.
-      yield { source: id, kind: 'prompt', time, polite: isPolite(String(item.title ?? '')) };
+      // Titles are "Prompted <text>"; the prefix is not typed by the user.
+      const text = String(item.title ?? '').replace(/^Prompted\s+/, '');
+      yield { source: id, kind: 'prompt', time, polite: isPolite(text), ...promptWords(text) };
     }
   }
   if (bad) ctx.warn('A Gemini activity file could not be read and was skipped');

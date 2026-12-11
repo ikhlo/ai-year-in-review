@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isPolite, slashCommand, toMs } from '../events.mjs';
+import { promptWords } from '../words.mjs';
 
 export const id = 'copilot';
 export const label = 'Copilot (VS Code)';
@@ -88,7 +89,7 @@ export async function* read(ctx) {
       if (seen.has(key)) continue;
       seen.add(key);
       const body = textOf(r.message);
-      const prompt = { source: id, kind: 'prompt', time, session };
+      const prompt = { source: id, kind: 'prompt', time, session, ...promptWords(body) };
       if (isPolite(body)) prompt.polite = true;
       const command = slashCommand(body);
       if (command) prompt.command = command;

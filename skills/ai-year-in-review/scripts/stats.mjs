@@ -32,7 +32,7 @@ import { persona } from './persona.mjs';
  * @property {{model:string, vendor:string, replies:number, tokens:number, weight:number}[]} models  Top 12 by weight
  *   (the larger of the model's share of all tokens and of all replies, 0..1).
  * @property {Object<string, number[]>} monthly  Per source id: 12 prompt counts by local month.
- * @property {number|null} linesSince  Epoch ms of the earliest event that logged lines.
+ * @property {number|null} linesSince  Epoch ms from which every line-logging source has data (latest of their first changed-lines events).
  * @property {ReturnType<typeof estimateCost>} cost
  * @property {{label:string, times:number}|null} tokenEquivalent
  * @property {[string, number][]} topWords  Top 50, export only (review.mjs drops it before rendering and saving).
@@ -116,7 +116,7 @@ export async function summarize(events, { year, now = Date.now(), sources, warni
   let wordPrompts = 0;
   let wordTotal = 0;
   let oneWord = 0;
-  let linesSince = null;
+  const linesFirst = new Map(); // earliest changed-lines event per source
   const commands = new Map();
   let polite = 0;
   let subagents = 0;
@@ -181,7 +181,7 @@ export async function summarize(events, { year, now = Date.now(), sources, warni
     }
     if (e.linesAdded != null || e.linesRemoved != null) {
       src.has.add('lines');
-      linesSince = Math.min(linesSince ?? Infinity, e.time);
+      if (e.linesAdded > 0 || e.linesRemoved > 0) linesFirst.set(e.source, Math.min(linesFirst.get(e.source) ?? Infinity, e.time));
       linesAdded += e.linesAdded ?? 0;
       linesRemoved += e.linesRemoved ?? 0;
     }
@@ -235,7 +235,7 @@ export async function summarize(events, { year, now = Date.now(), sources, warni
     peakWeekday: argMax(weekdays),
     rhythm,
     models: topModels,
-    linesSince,
+    linesSince: linesFirst.size ? Math.max(...linesFirst.values()) : null,
     cost: estimateCost([...models.values()]),
     tokenEquivalent: tokenEquivalent(sum(sourceStats, 'tokens')),
     topWords,

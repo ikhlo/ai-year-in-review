@@ -61,11 +61,11 @@ The slides go into `./ai-year-in-review-YYYY/`.
 | `--label NAME` | Name this computer inside an export (default `laptop`). |
 | `--merge FILE` | Add an export from another computer. You can repeat it. |
 | `--browser PATH` | Use a specific Chromium browser. |
-| `--save-stats FILE` | Also save the numbers as JSON. It holds counts only, never prompt text. |
+| `--save-stats FILE` | Also save the numbers as JSON. It holds counts and times, plus your favorite word and go-to command (`--no-top-word` removes them). No prompts, paths or project names. |
 | `--stats FILE` | Draw slides from a saved JSON instead of scanning. |
 | `--no-cost` | Leave out the API cost estimate. |
 | `--no-persona` | Leave out the persona slide. |
-| `--no-top-word` | Hide your favorite word, the only text the slides show. |
+| `--no-top-word` | Hide your favorite word and go-to command, the only typed text the slides show. |
 | `--help`, `-h` | Show the options. |
 
 ## What's in the carousel
@@ -73,15 +73,15 @@ The slides go into `./ai-year-in-review-YYYY/`.
 1. Cover with the logo of each assistant
 2. Your crew: share of prompts per assistant
 3. Your year, month by month
-4. Volume and cost: prompts, tokens (with the API-price equivalent) and projects
+4. Volume and cost: prompts, tokens (with the book equivalent), active days and the API-price estimate (cost hidden with `--no-cost`)
 5. Hours: when you prompt
 6. Models you used
-7. Code: lines changed, for the period covered
+7. Code: lines changed and subagent jobs for the period covered, and project count
 8. Fun facts: please count, favorite command, favorite word, busiest day
 9. Your persona
 10. Coverage of what was read, and a prompt to make your own
 
-Cost is shown as "≈ $X at API prices". It is an estimate from list prices for the tokens counted, never money you spent: subscriptions and cached context make the real bill very different. The persona is a playful label picked from your two strongest habits (`--no-persona` hides it). The favorite word is the word you type most in prompts (`--no-top-word` hides it).
+Cost is shown as "≈ $X at API prices". It is an estimate from list prices for the tokens counted, never money you spent: subscriptions and cached context make the real bill very different. The persona is a playful label picked from your two strongest habits (`--no-persona` hides it). The favorite word is the word you type most in prompts, and the go-to command is your most-used slash command (`--no-top-word` hides both).
 
 ## What it reads
 
@@ -120,7 +120,7 @@ node skills/ai-year-in-review/scripts/review.mjs --export ~/laptop-b.json --labe
 node skills/ai-year-in-review/scripts/review.mjs --merge ~/laptop-b.json
 ```
 
-The same assistant on both computers counts as one, with the numbers added. The file holds counts, times, model and tool names only. Session ids are hashed, so no paths or project names leave the computer. Use the same `--year` on both.
+The same assistant on both computers counts as one, with the numbers added. The file holds counts, times, model and tool names, hashed project ids and your 50 most-typed words. It holds no prompts, paths or project names. Use the same `--year` on both.
 
 ### Keep a full year of Claude Code data
 
@@ -133,7 +133,7 @@ Claude Code deletes its transcripts after 30 days by default. Your prompts survi
 ## Privacy
 
 - **It all runs locally.** It sends nothing over the network, and the browser runs headless with networking features turned off.
-- **Prompt text is never stored.** It is only read to spot "please / thanks / merci", slash command names and word counts. The only text shown is your favorite word; `--no-top-word` hides it.
+- **Prompt text is never stored.** It is only read to spot "please / thanks / merci", slash command names and word counts. The only typed text shown is your favorite word and go-to command; `--no-top-word` hides both.
 - **The slides show counts, dates, your time zone's city, model names, your top slash command and your favorite word.** They never show project names, file paths or conversation titles.
 - **Token totals include cached context**, so they are much larger than what you are billed. Local counts are not a bill.
 
