@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { buildExport, loadExport } from './exchange.mjs';
 import { cleanup, resolveImports } from './importer.mjs';
 import { findBrowser, render } from './render.mjs';
 import { importSources, localSources } from './sources/index.mjs';
@@ -15,10 +16,14 @@ const HELP = `node review.mjs [options]
   --out DIR          Folder for the slides and carousel.pdf (default: ./ai-year-in-review-YYYY)
   --import PATH      A ChatGPT, claude.ai or Google Takeout export (.zip or folder). Repeatable.
   --only a,b         Only these sources: ${[...localSources, ...importSources].map(s => s.id).join(', ')}
+  --export FILE      Scan, save the events to FILE and stop (no slides). For combining computers.
+  --label NAME       Name of this computer inside an export (default: laptop)
+  --merge FILE       Add an export made on another computer. Repeatable.
   --browser PATH     Chrome, Chromium or Edge to draw with
   --stats FILE       Draw from a saved stats JSON instead of scanning (for previews)
   --save-stats FILE  Also save the computed stats JSON (aggregates only, no prompt text)
 
+Several computers: run --export on each other computer, copy the files over, then pass them with --merge.
 Everything is read locally. The slides contain counts, model and tool names only.`;
 
 /** Runs each source in turn; a source that crashes is reported and skipped, never fatal. */
@@ -36,7 +41,7 @@ async function main() {
   const { values } = parseArgs({
     options: {
       year: { type: 'string' }, out: { type: 'string' }, import: { type: 'string', multiple: true },
-      only: { type: 'string' }, browser: { type: 'string' }, stats: { type: 'string' },
+      only: { type: 'string' }, export: { type: 'string' }, label: { type: 'string' }, merge: { type: 'string', multiple: true }, browser: { type: 'string' }, stats: { type: 'string' },
       'save-stats': { type: 'string' }, help: { type: 'boolean', short: 'h' },
     },
   });
@@ -48,7 +53,8 @@ async function main() {
     throw new Error('Choose this year or a past year with --year YYYY.');
   }
   const out = resolve(values.out ?? `ai-year-in-review-${year}`);
-  const browser = findBrowser(values.browser);
+  if (values.stats && (values.export || values.merge)) throw new Error('--stats cannot be combined with --export or --merge.');
+  const browser = values.export ? undefined : findBrowser(values.browser);
 
   let stats;
   if (values.stats) {
@@ -63,11 +69,33 @@ async function main() {
       jobs.push({ source, ctx: { ...ctx, dir } });
     }
     const picked = only ? jobs.filter(j => only.has(j.source.id)) : jobs;
+    const sources = picked.map(({ source: s }) => ({ id: s.id, label: s.label, surface: s.surface }));
+    const merged = (values.merge ?? []).map(file => loadExport(file, year));
+    for (const m of merged) {
+      for (const s of m.sources) if ((!only || only.has(s.id)) && !sources.some(x => x.id === s.id)) sources.push(s);
+      warn(`merged ${m.events.length} events from "${m.host}"`);
+    }
+    const mergedEvents = merged.flatMap(m => m.events).filter(e => !only || only.has(e.source));
+    async function* everything() {
+      yield* allEvents(picked, warn);
+      yield* mergedEvents;
+    }
     console.error(`Reading ${picked.length} source(s) for ${year}...`);
+    if (values.export) {
+      try {
+        const events = [];
+        for await (const e of everything()) events.push(e);
+        const doc = buildExport({ year, label: values.label ?? 'laptop', sources, events });
+        writeFileSync(resolve(values.export), JSON.stringify(doc), { flag: 'wx' });
+        for (const message of warnings) console.warn('warning: ' + message);
+        console.log(`Saved ${doc.events.length} events from ${doc.sources.length} source(s) to ${values.export}. It holds counts only, no prompt text.`);
+      } finally {
+        cleanup();
+      }
+      return;
+    }
     try {
-      stats = await summarize(allEvents(picked, warn), {
-        year, now, warnings: [], sources: picked.map(({ source: s }) => ({ id: s.id, label: s.label, surface: s.surface })),
-      });
+      stats = await summarize(everything(), { year, now, warnings: [], sources });
     } finally {
       cleanup();
     }

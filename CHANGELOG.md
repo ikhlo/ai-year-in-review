@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- OpenCode source (experimental): legacy JSON storage and the SQLite database.
+- GitHub Copilot CLI source (experimental). The VS Code source is now labelled "Copilot (VS Code)".
+- Several computers: `--export FILE` saves one computer's events, `--merge FILE` adds them to another's total.
+- Real assistant logos on the cover, crew, models and coverage slides.
+
+### Changed
+- New slide design: light editorial style with Inter and Pixelify Sans, flat panels and one blue accent, replacing the pastel clay look.
+
 ## [0.1.0] - 2026-12-11
 
 ### Added

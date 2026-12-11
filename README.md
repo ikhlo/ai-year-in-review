@@ -5,8 +5,8 @@ How many prompts did you send to AI this year? Which assistant got most of them?
 This tool reads the history that your AI assistants keep on your computer and turns it into a **carousel of up to 8 slides** (1080 × 1350 PNG files plus one PDF), ready for LinkedIn or Instagram.
 
 <p align="center">
-  <img src="docs/preview/slide-01.png" width="260" alt="Cover slide: My 2026 with AI, with glossy bubbles for each assistant">
-  <img src="docs/preview/slide-02.png" width="260" alt="Bubble chart of prompts per assistant">
+  <img src="docs/preview/slide-01.png" width="260" alt="Cover slide: My 2026 with AI, with the logo of each assistant">
+  <img src="docs/preview/slide-02.png" width="260" alt="Share of prompts per assistant, with logos">
   <img src="docs/preview/slide-04.png" width="260" alt="Prompts by hour of the day, with a night owl badge">
   <br>
   <img src="docs/preview/slide-03.png" width="260" alt="Tokens, prompts, active days and longest streak">
@@ -51,6 +51,9 @@ The slides go into `./ai-year-in-review-YYYY/`.
 | `--out DIR` | Pick the output folder. It must be new or empty. |
 | `--import PATH` | Add a web chat export (`.zip` or folder). You can repeat it. |
 | `--only a,b` | Read only some sources, e.g. `--only claude-code,codex`. |
+| `--export FILE` | Save this computer's events to a file and stop. No browser needed. |
+| `--label NAME` | Name this computer inside an export (default `laptop`). |
+| `--merge FILE` | Add an export from another computer. You can repeat it. |
 | `--browser PATH` | Use a specific Chromium browser. |
 | `--save-stats FILE` | Also save the numbers as JSON. It holds counts only, never prompt text. |
 | `--stats FILE` | Draw slides from a saved JSON instead of scanning. |
@@ -65,7 +68,9 @@ Every source is optional. Missing tools are skipped without fuss.
 | Codex (terminal and desktop app) | `~/.codex` | Prompts, tokens, models, tools and lines changed |
 | Gemini CLI | `~/.gemini/tmp` | Prompts, tokens and models |
 | Cursor | `state.vscdb` | Prompts and models (experimental) |
-| GitHub Copilot Chat (VS Code) | `workspaceStorage/*/chatSessions` | Prompts and models (experimental) |
+| OpenCode | `~/.local/share/opencode` (`opencode.db` or `storage/`) | Prompts, tokens, models and tools (experimental) |
+| GitHub Copilot CLI | `~/.copilot/session-state` | Prompts, models, output tokens and tools (experimental) |
+| Copilot Chat (VS Code) | `workspaceStorage/*/chatSessions` | Prompts and models (experimental) |
 | Antigravity | `~/.gemini/antigravity` | Number of conversations only, because the files are binary |
 | ChatGPT | export `.zip` via `--import` | Prompts and models |
 | claude.ai / Claude app | export `.zip` via `--import` | Prompts |
@@ -78,6 +83,19 @@ Web chats live on the vendor's servers, not on your computer. To include them, r
 - Gemini: [Google Takeout](https://takeout.google.com) → My Activity → Gemini Apps, in JSON.
 
 Then pass the `.zip` with `--import`.
+
+### Several computers
+
+Use assistants on two laptops? Make one total:
+
+```sh
+# on laptop B
+node skills/ai-year-in-review/scripts/review.mjs --export ~/laptop-b.json --label laptop-b
+# copy laptop-b.json to laptop A (AirDrop, USB...), then on laptop A
+node skills/ai-year-in-review/scripts/review.mjs --merge ~/laptop-b.json
+```
+
+The same assistant on both computers counts as one, with the numbers added. The file holds counts, times, model and tool names only. Session ids are hashed, so no paths or project names leave the computer. Use the same `--year` on both.
 
 ### Keep a full year of Claude Code data
 
@@ -108,4 +126,4 @@ just test   # or: node --test "test/*.test.mjs"
 
 Want to add an assistant? Write one source file and one test with a fake home folder, then open a pull request.
 
-This is an independent community project, not affiliated with any AI vendor. It was inspired by [codex-year-in-review](https://github.com/anisayari/codex-year-in-review). The Fredoka font is under the [SIL Open Font License](skills/ai-year-in-review/assets/fonts/OFL-Fredoka.txt).
+This is an independent community project, not affiliated with any AI vendor. It was inspired by [codex-year-in-review](https://github.com/anisayari/codex-year-in-review). The Inter and Pixelify Sans fonts are under the SIL Open Font License ([Inter](skills/ai-year-in-review/assets/fonts/OFL-Inter.txt), [Pixelify Sans](skills/ai-year-in-review/assets/fonts/OFL-PixelifySans.txt)). Assistant logos come from [Lobe Icons](https://github.com/lobehub/lobe-icons) under the [MIT License](skills/ai-year-in-review/assets/logos/LICENSE-lobe-icons.txt); they are trademarks of their owners.

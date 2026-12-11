@@ -4,10 +4,12 @@ import * as codex from './codex.mjs';
 import * as geminiCli from './gemini-cli.mjs';
 import * as cursor from './cursor.mjs';
 import * as copilot from './copilot.mjs';
+import * as copilotCli from './copilot-cli.mjs';
+import * as opencode from './opencode.mjs';
 import * as antigravity from './antigravity.mjs';
 import * as chatgptExport from './chatgpt-export.mjs';
 import * as claudeExport from './claude-export.mjs';
 import * as geminiTakeout from './gemini-takeout.mjs';
 
-export const localSources = [claudeCode, codex, geminiCli, cursor, copilot, antigravity];
+export const localSources = [claudeCode, codex, geminiCli, cursor, copilot, copilotCli, opencode, antigravity];
 export const importSources = [chatgptExport, claudeExport, geminiTakeout];

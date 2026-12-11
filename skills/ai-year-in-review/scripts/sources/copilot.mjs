@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { isPolite, slashCommand, toMs } from '../events.mjs';
 
 export const id = 'copilot';
-export const label = 'GitHub Copilot';
+export const label = 'Copilot (VS Code)';
 export const surface = 'ide';
 
 const EDITORS = ['Code', 'Code - Insiders', 'VSCodium'];

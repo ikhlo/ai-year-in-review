@@ -39,16 +39,33 @@ export function findBrowser(explicit) {
   return found;
 }
 
+const dataUrl = (type, bytes) => `data:${type};base64,${Buffer.from(bytes).toString('base64')}`;
+
+/** Reads the bundled logos as data URLs keyed by file name. Monochrome ones are painted in the slide ink. */
+async function logos() {
+  const dir = join(ASSETS, 'logos');
+  const names = readdirSync(dir).filter(f => f.endsWith('.svg'));
+  const entries = await Promise.all(names.map(async f => {
+    const svg = (await readFile(join(dir, f), 'utf8')).replaceAll('currentColor', '#1c1917');
+    return [f.slice(0, -4), dataUrl('image/svg+xml', svg)];
+  }));
+  return Object.fromEntries(entries);
+}
+
 /** Builds the self-contained slide page for these stats. */
 export async function slidesHtml(stats) {
-  const [template, font] = await Promise.all([
+  const [template, inter, pixel, logoUrls] = await Promise.all([
     readFile(join(ASSETS, 'slides.html'), 'utf8'),
-    readFile(join(ASSETS, 'fonts', 'Fredoka.ttf')),
+    readFile(join(ASSETS, 'fonts', 'Inter.ttf')),
+    readFile(join(ASSETS, 'fonts', 'PixelifySans.ttf')),
+    logos(),
   ]);
   // JSON inside a <script>: escape '<' so no value can close the tag.
   const json = JSON.stringify(stats).replace(/</g, '\\u003c');
   return template
-    .replace('{{FONT}}', 'data:font/ttf;base64,' + font.toString('base64'))
+    .replace('{{INTER}}', dataUrl('font/ttf', inter))
+    .replace('{{PIXEL}}', dataUrl('font/ttf', pixel))
+    .replace('/*LOGOS*/{}', () => JSON.stringify(logoUrls))
     .replace('/*STATS*/null', () => json);
 }
 
