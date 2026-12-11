@@ -99,6 +99,18 @@ test('backfill prorates the split from modelUsage ratios and sums to tokens', as
   assert.equal(sonnet.tokenSplit, undefined);
 });
 
+test('prorated split sums to tokens when the ratio does not divide evenly', async () => {
+  const { home, dir } = fakeHome();
+  writeFileSync(join(dir, 'stats-cache.json'), JSON.stringify({
+    dailyModelTokens: [{ date: '2026-05-05', tokensByModel: { 'claude-opus-5': 7 } }],
+    modelUsage: { 'claude-opus-5': { inputTokens: 1, outputTokens: 1, cacheReadInputTokens: 1, cacheCreationInputTokens: 0 } },
+  }));
+  const { events } = await collect(home);
+  const [usage] = events.filter(e => e.kind === 'usage');
+  assert.equal(Object.values(usage.tokenSplit).reduce((a, b) => a + b), 7);
+  assert.equal(usage.tokenSplit.cacheWrite, 0);
+});
+
 test('stats-cache never goes negative when transcripts exceed the cache', async () => {
   const { home, dir } = fakeHome();
   const ts = new Date(2026, 4, 5, 9).toISOString();
