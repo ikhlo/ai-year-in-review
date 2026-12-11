@@ -18,7 +18,7 @@
 - `--no-cost`, `--no-persona` and `--no-top-word` flags.
 
 ### Changed
-- New slide design: light editorial style with Inter and Pixelify Sans, flat panels and one blue accent, replacing the pastel clay look.
+- New slide design: light editorial style with Inter and the Jersey 15 pixel font, flat panels and one blue accent, replacing the pastel clay look.
 - The code slide drops the tool list and shows the period covered.
 - Export format is now v2; v1 files still load.
 
