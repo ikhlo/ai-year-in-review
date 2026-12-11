@@ -57,14 +57,14 @@ export async function slidesHtml(stats) {
   const [template, inter, pixel, logoUrls] = await Promise.all([
     readFile(join(ASSETS, 'slides.html'), 'utf8'),
     readFile(join(ASSETS, 'fonts', 'Inter.ttf')),
-    readFile(join(ASSETS, 'fonts', 'Jersey15.ttf')),
+    readFile(join(ASSETS, 'fonts', 'DepartureMono.otf')),
     logos(),
   ]);
   // JSON inside a <script>: escape '<' so no value can close the tag.
   const json = JSON.stringify(stats).replace(/</g, '\\u003c');
   return template
     .replace('{{INTER}}', dataUrl('font/ttf', inter))
-    .replace('{{PIXEL}}', dataUrl('font/ttf', pixel))
+    .replace('{{PIXEL}}', dataUrl('font/otf', pixel))
     .replace('/*LOGOS*/{}', () => JSON.stringify(logoUrls))
     .replace('/*STATS*/null', () => json);
 }
