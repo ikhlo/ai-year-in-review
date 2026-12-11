@@ -96,7 +96,7 @@ Every source is optional. Missing tools are skipped without fuss.
 | OpenCode | `~/.local/share/opencode` (`opencode.db` or `storage/`) | Prompts, tokens, models and tools (experimental) |
 | GitHub Copilot CLI | `~/.copilot/session-state` | Prompts, models, output tokens and tools (experimental) |
 | Copilot Chat (VS Code) | `workspaceStorage/*/chatSessions` | Prompts and models (experimental) |
-| Antigravity | `~/.gemini/antigravity` | Number of conversations only, because the files are binary |
+| Antigravity | `~/.gemini/antigravity`, `~/.gemini/antigravity-cli` | CLI: prompts and conversations. IDE: number of conversations only, because the files are binary |
 | ChatGPT | export `.zip` via `--import` | Prompts and models |
 | claude.ai / Claude app | export `.zip` via `--import` | Prompts |
 | Gemini web | Google Takeout `.zip` via `--import` | Prompts |
