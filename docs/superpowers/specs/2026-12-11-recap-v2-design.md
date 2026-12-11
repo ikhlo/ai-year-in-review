@@ -89,7 +89,10 @@ The user said "show cost". ◇ My reading: on by default, with `--no-cost` to hi
 ### Fun slide additions ✔
 - Share of one-word prompts.
 - Average words per prompt.
-- ◇ The most typed one-word prompt, only if it is in a fixed allowlist (yes, ok, continue, go, oui, merci, …), so no private word leaks.
+- ✔ **Favorite word.** The word the person types most across all prompts.
+  - **Shown by default.** `--no-top-word` hides it.
+  - **Excluded:** stop words (at least English and French; ◇ add Spanish and German if cheap), words under 3 letters, numbers, URLs, paths, slash commands and code-like tokens.
+  - ◇ **Privacy:** sources count words in memory. Only aggregated counts leave the source, never per-prompt word lists. The export carries the top 50 words with counts, so merges stay correct without shipping prompt content. `--save-stats` keeps only the winning word.
 
 ### Last slide ✔
 Shows the full prompt to paste:
@@ -100,7 +103,7 @@ The repo link stays.
 ### Event contract changes
 - New optional AiEvent fields:
   - `words` (prompt word count);
-  - `oneWord` (allowlisted word or `true`);
+  - `oneWord` (`true` when the prompt is a single word);
   - `project` (opaque hash, per source);
   - `tokenSplit {input, output, cacheRead, cacheWrite}`.
 - Export format becomes **version 2**. ◇ Version 1 files still load, without the new fields.
@@ -125,4 +128,5 @@ That is 10 slides. Slides with no data are skipped as today.
 - The equivalent ladder sources.
 - Chart styling within the Audienceful system.
 - Tests for each new stat, the persona choice, cost math and export v2 round-trip.
-- Regenerate `docs/preview`, and update README, SKILL.md and CHANGELOG.
+- Regenerate `docs/preview`, and update SKILL.md and CHANGELOG.
+- ✔ The README options table lists **every** flag, including the new ones: `--no-cost`, `--no-persona`, `--no-top-word`.
