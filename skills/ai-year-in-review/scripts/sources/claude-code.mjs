@@ -65,7 +65,11 @@ async function* transcriptReplies(dir, warn) {
         const tokens =
           (u.input_tokens ?? 0) + (u.output_tokens ?? 0) +
           (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0);
-        reply = { source: SOURCE, kind: 'reply', time, model: msg.model, tokens, tools: [], linesAdded: 0, linesRemoved: 0 };
+        const tokenSplit = {
+          input: u.input_tokens ?? 0, output: u.output_tokens ?? 0,
+          cacheRead: u.cache_read_input_tokens ?? 0, cacheWrite: u.cache_creation_input_tokens ?? 0,
+        };
+        reply = { source: SOURCE, kind: 'reply', time, model: msg.model, tokens, tokenSplit, tools: [], linesAdded: 0, linesRemoved: 0 };
         replies.set(msg.id, reply);
         seenBlocks.set(reply, new Set());
       }
@@ -85,6 +89,21 @@ async function* transcriptReplies(dir, warn) {
     }
   }
   yield* replies.values();
+}
+
+/** Splits `tokens` by the lifetime ratios of one stats-cache modelUsage entry; floors, remainder goes to the largest part. */
+function prorate(tokens, usage) {
+  if (!usage) return undefined;
+  const w = {
+    input: usage.inputTokens ?? 0, output: usage.outputTokens ?? 0,
+    cacheRead: usage.cacheReadInputTokens ?? 0, cacheWrite: usage.cacheCreationInputTokens ?? 0,
+  };
+  const total = w.input + w.output + w.cacheRead + w.cacheWrite;
+  if (!(total > 0)) return undefined;
+  const split = Object.fromEntries(Object.entries(w).map(([k, v]) => [k, Math.floor((tokens * v) / total)]));
+  const largest = Object.keys(w).reduce((a, b) => (w[b] > w[a] ? b : a));
+  split[largest] += tokens - Object.values(split).reduce((a, b) => a + b, 0);
+  return split;
 }
 
 /**
@@ -110,7 +129,11 @@ function* cacheUsage(dir, transcriptTokens, warn) {
     for (const [model, tokens] of Object.entries(day.tokensByModel ?? {})) {
       if (model === '<synthetic>') continue;
       const missing = tokens - (transcriptTokens.get(`${day.date}|${model}`) ?? 0);
-      if (missing > 0) yield { source: SOURCE, kind: 'usage', time, model, tokens: missing };
+      if (missing <= 0) continue;
+      const ev = { source: SOURCE, kind: 'usage', time, model, tokens: missing };
+      const tokenSplit = prorate(missing, cache.modelUsage?.[model]);
+      if (tokenSplit) ev.tokenSplit = tokenSplit;
+      yield ev;
     }
   }
 }

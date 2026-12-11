@@ -25,6 +25,17 @@ export function patchLines(input) {
   return out;
 }
 
+/**
+ * Codex counts cached tokens inside input_tokens and reasoning inside output_tokens (verified on real rollouts:
+ * total_tokens = input_tokens + output_tokens). Returns undefined when the numbers do not add up to `tokens`.
+ */
+function tokenSplit(u, tokens) {
+  const { input_tokens: input, output_tokens: output } = u ?? {};
+  const cached = u?.cached_input_tokens ?? 0;
+  if (![input, output, cached].every(Number.isFinite) || cached > input || input + output !== tokens) return undefined;
+  return { input: input - cached, output, cacheRead: cached, cacheWrite: 0 };
+}
+
 /** The person's own text of a user message, or '' when it is only injected context. */
 function userText(content) {
   if (!Array.isArray(content)) return '';
@@ -78,7 +89,8 @@ async function readRollout(file, home, warn, seen) {
       lastTotal = total;
       if (!markFresh('t', time, total)) continue;
       // Tool calls made since the last token_count belong to this reply.
-      replies.push({ source: SOURCE, kind: 'reply', time, model, tokens, session, ...pending });
+      const split = tokenSplit(p.info.last_token_usage, tokens);
+      replies.push({ source: SOURCE, kind: 'reply', time, model, tokens, ...(split && { tokenSplit: split }), session, ...pending });
       pending = { tools: [], linesAdded: 0, linesRemoved: 0 };
     } else if (row.type === 'response_item' && (p.type === 'function_call' || p.type === 'custom_tool_call') && p.name) {
       const { added, removed } = patchLines(p.input ?? p.arguments);

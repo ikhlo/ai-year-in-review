@@ -56,6 +56,7 @@ test('duplicate message.id counts tokens once but merges tools and lines', async
   const { events } = await collect(home);
   assert.equal(events.length, 1);
   assert.equal(events[0].tokens, 10);
+  assert.deepEqual(events[0].tokenSplit, { input: 1, output: 2, cacheRead: 4, cacheWrite: 3 });
   assert.deepEqual(events[0].tools, ['Edit', 'Write']);
   assert.equal(events[0].linesAdded, 5);
   assert.equal(events[0].linesRemoved, 1);
@@ -83,6 +84,19 @@ test('stats-cache backfills only the tokens the transcripts lack, as usage event
     [7, 'claude-opus-5', 1],
   ]);
   assert.equal(new Date(usage[0].time).getHours(), 12);
+});
+
+test('backfill prorates the split from modelUsage ratios and sums to tokens', async () => {
+  const { home, dir } = fakeHome();
+  writeFileSync(join(dir, 'stats-cache.json'), JSON.stringify({
+    dailyModelTokens: [{ date: '2026-05-05', tokensByModel: { 'claude-opus-5': 1000, 'claude-sonnet-5': 7 } }],
+    modelUsage: { 'claude-opus-5': { inputTokens: 10, outputTokens: 20, cacheReadInputTokens: 960, cacheCreationInputTokens: 10 } },
+  }));
+  const { events } = await collect(home);
+  const [opus, sonnet] = events.filter(e => e.kind === 'usage');
+  assert.deepEqual(opus.tokenSplit, { input: 10, output: 20, cacheRead: 960, cacheWrite: 10 });
+  assert.equal(Object.values(opus.tokenSplit).reduce((a, b) => a + b), opus.tokens);
+  assert.equal(sonnet.tokenSplit, undefined);
 });
 
 test('stats-cache never goes negative when transcripts exceed the cache', async () => {

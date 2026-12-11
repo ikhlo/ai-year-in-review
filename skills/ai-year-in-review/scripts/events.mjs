@@ -16,6 +16,7 @@ import * as zlib from 'node:zlib';
  * @property {number} time          Epoch milliseconds.
  * @property {string} [model]       Model id as logged, e.g. 'claude-opus-5', 'gpt-6.2-sol'.
  * @property {number} [tokens]      Total tokens of one reply (input + output + cache), already deduplicated.
+ * @property {{input:number,output:number,cacheRead:number,cacheWrite:number}} [tokenSplit] On reply/usage events; sums to `tokens`.
  * @property {string[]} [tools]     Agent tool names called by one reply, e.g. ['Bash', 'Edit'].
  * @property {number} [linesAdded]
  * @property {number} [linesRemoved]

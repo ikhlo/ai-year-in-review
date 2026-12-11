@@ -97,3 +97,20 @@ test('prompts carry word stats and a hashed cwd project', async () => {
   assert.match(events[0].project, /^[0-9a-f]{12}$/);
   assert.ok(!JSON.stringify(events).includes('Projects'));
 });
+
+test('token split: cached input is carved out of input, reasoning stays in output', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'cx-'));
+  const dir = join(home, '.codex', 'sessions', '2026', '06', '01');
+  mkdirSync(dir, { recursive: true });
+  const usage = { input_tokens: 20555, cached_input_tokens: 14976, output_tokens: 236, reasoning_output_tokens: 100, total_tokens: 20791 };
+  writeFileSync(join(dir, 'rollout-c.jsonl'), jsonl([
+    { timestamp: iso(9), type: 'turn_context', payload: { model: 'gpt-6.2-sol' } },
+    { timestamp: iso(9, 1), type: 'event_msg', payload: { type: 'token_count', info: { total_token_usage: usage, last_token_usage: usage } } },
+    tokenCount(iso(9, 2), 30, 30),
+  ]));
+  const { events } = await collect(home);
+  const [withSplit, without] = events.filter(e => e.kind === 'reply');
+  assert.deepEqual(withSplit.tokenSplit, { input: 5579, output: 236, cacheRead: 14976, cacheWrite: 0 });
+  assert.equal(Object.values(withSplit.tokenSplit).reduce((a, b) => a + b), withSplit.tokens);
+  assert.equal(without.tokenSplit, undefined);
+});

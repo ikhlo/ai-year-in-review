@@ -29,6 +29,12 @@ function tokensOf(t) {
   return n(t.input) + n(t.output) + n(t.reasoning) + n(t.cache?.read) + n(t.cache?.write);
 }
 
+/** Reasoning tokens are billed as output. */
+function splitOf(t) {
+  const n = v => Number(v) || 0;
+  return { input: n(t.input), output: n(t.output) + n(t.reasoning), cacheRead: n(t.cache?.read), cacheWrite: n(t.cache?.write) };
+}
+
 /** One message plus its parts become at most one event. Returns undefined for unusable messages. */
 function toEvent(info, session, parts) {
   const time = toMs(info?.time?.created);
@@ -43,7 +49,10 @@ function toEvent(info, session, parts) {
     const ev = { source: id, kind: 'reply', time, session };
     if (info.modelID) ev.model = info.modelID;
     const tokens = tokensOf(info.tokens);
-    if (tokens > 0) ev.tokens = tokens;
+    if (tokens > 0) {
+      ev.tokens = tokens;
+      ev.tokenSplit = splitOf(info.tokens);
+    }
     if (parts.tools.length) ev.tools = parts.tools;
     return ev;
   }

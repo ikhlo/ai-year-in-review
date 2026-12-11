@@ -29,6 +29,7 @@ const check = events => {
   assert.deepEqual(events.map(e => e.kind), ['prompt', 'reply']);
   assert.equal(events[0].polite, true);
   assert.equal(events[1].tokens, 120);
+  assert.deepEqual(events[1].tokenSplit, { input: 10, output: 8, cacheRead: 100, cacheWrite: 2 });
   assert.equal(events[1].model, 'claude-sonnet-4');
   assert.deepEqual(events[1].tools, ['bash']);
   for (const e of events) {
