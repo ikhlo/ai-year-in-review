@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Antigravity CLI (`agy`): prompts and conversations are now read from `~/.gemini/antigravity-cli`.
 - OpenCode source (experimental): legacy JSON storage and the SQLite database.
 - GitHub Copilot CLI source (experimental). The VS Code source is now labelled "Copilot (VS Code)".
 - Several computers: `--export FILE` saves one computer's events, `--merge FILE` adds them to another's total.

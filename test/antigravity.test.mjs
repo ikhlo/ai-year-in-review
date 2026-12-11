@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { read, id } from '../skills/ai-year-in-review/scripts/sources/antigravity.mjs';
+import { summarize } from '../skills/ai-year-in-review/scripts/stats.mjs';
+import { read, id, label, surface } from '../skills/ai-year-in-review/scripts/sources/antigravity.mjs';
 
 const run = async home => {
   const events = [], warnings = [];
@@ -38,4 +39,23 @@ test('unreadable entry does not crash', async () => {
   utimesSync(conv, new Date(), new Date());
   const { events } = await run(home);
   assert.ok(events.length <= 1);
+});
+test('CLI: prompts from history.jsonl, one session per .db, slash commands skipped', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'ag-'));
+  const cli = join(home, '.gemini', 'antigravity-cli');
+  mkdirSync(join(cli, 'conversations'), { recursive: true });
+  const t = new Date(2026, 5, 1, 12).getTime();
+  writeFileSync(join(cli, 'history.jsonl'), [
+    { display: 'please help', timestamp: t, workspace: '/secret/path', conversationId: 'abc' },
+    { display: '/model', timestamp: t, type: 'slash_command', workspace: '/secret/path' },
+  ].map(r => JSON.stringify(r)).join('\n') + '\n');
+  writeFileSync(join(cli, 'conversations', 'abc.db'), Buffer.from([1]));
+  const { events } = await run(home);
+  const prompts = events.filter(e => e.kind === 'prompt');
+  assert.equal(prompts.length, 1);
+  assert.equal(prompts[0].polite, true);
+  assert.deepEqual(events.filter(e => e.kind === 'session').map(e => e.session), ['abc']);
+  assert.ok(!JSON.stringify(events).includes('secret') && !JSON.stringify(events).includes('please'));
+  const stats = await summarize(events, { year: 2026, now: new Date(2026, 11, 1).getTime(), sources: [{ id, label, surface }] });
+  assert.equal(stats.sources[0].sessions, 1);
 });
