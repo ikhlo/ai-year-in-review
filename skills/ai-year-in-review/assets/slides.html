@@ -297,7 +297,8 @@ function build(s) {
         </div>`).join('')}</div>`);
   }
 
-  if (t.linesAdded || t.linesRemoved || s.tools.length) {
+  const tools = s.tools ?? []; // dropped from stats; the code slide is redrawn later
+  if (t.linesAdded || t.linesRemoved || tools.length) {
     const sum = t.linesAdded + t.linesRemoved || 1;
     add('code', 'var(--paper)', `
       <h2>What the agents built</h2>
@@ -306,8 +307,8 @@ function build(s) {
         <div><b class="px">−${n(t.linesRemoved)}</b><span>lines removed</span></div>
         <div class="ratio"><i style="flex:${t.linesAdded / sum};background:var(--blue)"></i><i style="flex:${t.linesRemoved / sum};background:var(--ink)"></i></div>
       </div>` : '<p class="lede">No code edits were logged, but the agents kept busy.</p>'}
-      ${s.tools.length ? `<p class="label tools-title">Tools they reached for most</p>
-      <div class="tools" style="grid-template-rows:repeat(${Math.ceil(Math.min(s.tools.length, 8) / 2)},auto);grid-auto-flow:column">${s.tools.slice(0, 8).map((x, i) => `<div class="tool"><em>[${String(i + 1).padStart(2, '0')}]</em><span>${esc(x.name)}</span><small>${n(x.count)}</small></div>`).join('')}</div>` : ''}
+      ${tools.length ? `<p class="label tools-title">Tools they reached for most</p>
+      <div class="tools" style="grid-template-rows:repeat(${Math.ceil(Math.min(tools.length, 8) / 2)},auto);grid-auto-flow:column">${tools.slice(0, 8).map((x, i) => `<div class="tool"><em>[${String(i + 1).padStart(2, '0')}]</em><span>${esc(x.name)}</span><small>${n(x.count)}</small></div>`).join('')}</div>` : ''}
       ${s.subagents ? `<p class="aside"><b>${n(s.subagents)}</b> jobs handed off to subagents.</p>` : ''}`);
   }
 

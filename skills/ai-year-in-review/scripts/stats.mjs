@@ -1,5 +1,6 @@
 // Turns AiEvent streams into the Stats object the slides render. 
 import { yearRange } from './events.mjs';
+import { estimateCost } from './cost.mjs';
 
 /**
  * @typedef {object} SourceStats
@@ -29,7 +30,11 @@ import { yearRange } from './events.mjs';
  * @property {'night owl'|'early bird'|'nine-to-fiver'} rhythm
  * @property {{model:string, vendor:string, replies:number, tokens:number, weight:number}[]} models  Top 12 by weight
  *   (the larger of the model's share of all tokens and of all replies, 0..1).
- * @property {{name:string, count:number}[]} tools  Top 8 agent tools.
+ * @property {Object<string, number[]>} monthly  Per source id: 12 prompt counts by local month.
+ * @property {number|null} linesSince  Epoch ms of the earliest event that logged lines.
+ * @property {ReturnType<typeof estimateCost>} cost
+ * @property {{label:string, times:number}|null} tokenEquivalent
+ * @property {[string, number][]} topWords  Top 50, export only (review.mjs drops it before rendering and saving).
  * @property {number} subagents       Calls to subagent tools (Agent, Task).
  * @property {{polite:number, topCommand:{name:string,count:number}|null,
  *   busiestDay:{time:number, prompts:number}|null, longestSession:{prompts:number}|null}} fun
@@ -37,24 +42,21 @@ import { yearRange } from './events.mjs';
  */
 
 const DAY_MS = 864e5;
-const SUBAGENT_TOOLS = new Set(['Agent', 'Task']);
+const TOKENS_PER_WORD = 1.33;
+// Word counts are rough public figures; the slide says "about".
+const TOKEN_LADDER = [
+  { label: 'an average novel', words: 90e3, source: 'typical 80-100k-word adult novel' },
+  { label: 'a long book series', words: 1.1e6, source: 'Harry Potter series, about 1.08M words' },
+  { label: 'English Wikipedia', words: 4.5e9, source: 'Wikipedia:Size of Wikipedia, about 4.5B words' },
+].map(e => ({ ...e, tokens: e.words * TOKENS_PER_WORD }));
 
-// Each assistant names the same action differently; the slide compares actions, not vendors' tool ids.
-const TOOL_ALIASES = {
-  Bash: 'Shell', exec: 'Shell', shell: 'Shell', exec_command: 'Shell', run_shell_command: 'Shell', run_terminal_cmd: 'Shell',
-  Read: 'Read', read_file: 'Read', Edit: 'Edit', MultiEdit: 'Edit', apply_patch: 'Edit', edit_file: 'Edit', replace: 'Edit',
-  Write: 'Write', write_file: 'Write', Grep: 'Search', Glob: 'Search', grep_search: 'Search', search_file_content: 'Search',
-  WebSearch: 'Web search', google_web_search: 'Web search', web_search: 'Web search', WebFetch: 'Web fetch', web_fetch: 'Web fetch',
-  Agent: 'Subagent', Task: 'Subagent', js: 'JavaScript', node_repl: 'JavaScript',
-};
-// Plumbing calls that are not actions a person would recognise.
-const HIDDEN_TOOLS = /^(mcp__|SubagentHandback$|ToolSearch$|TodoWrite$|TaskCreate$|TaskUpdate$|TaskList$|TaskGet$|TaskStop$|update_plan$|write_stdin$|ExitPlanMode$|EnterPlanMode$|AskUserQuestion$)/;
-
-/** Canonical display name of a tool, or null when it should not be shown. */
-export function toolName(raw) {
-  if (HIDDEN_TOOLS.test(raw)) return null;
-  return TOOL_ALIASES[raw] ?? raw;
+/** Largest ladder entry that fits in `total` tokens, with how many times it fits. */
+function tokenEquivalent(total) {
+  const entry = TOKEN_LADDER.findLast(e => e.tokens <= total);
+  return entry ? { label: entry.label, times: Math.floor(total / entry.tokens) } : null;
 }
+
+const SUBAGENT_TOOLS = new Set(['Agent', 'Task']);
 
 /** @param {string} id */
 export function vendorOf(id) {
@@ -90,10 +92,10 @@ const topEntry = counts => {
 
 /**
  * @param {AsyncIterable<import('./events.mjs').AiEvent>|Iterable<import('./events.mjs').AiEvent>} events
- * @param {{year:number, now?:number, sources:{id:string,label:string,surface:string}[], warnings?:string[]}} options
+ * @param {{year:number, now?:number, extraWords?:[string, number][], sources:{id:string,label:string,surface:string}[], warnings?:string[]}} options
  * @returns {Promise<Stats>}
  */
-export async function summarize(events, { year, now = Date.now(), sources, warnings = [] }) {
+export async function summarize(events, { year, now = Date.now(), sources, warnings = [], extraWords = [] }) {
   const { start, end } = yearRange(year);
   const through = Math.min(now, end - 1);
   const perSource = new Map(
@@ -105,7 +107,13 @@ export async function summarize(events, { year, now = Date.now(), sources, warni
   const days = new Map(); // day number -> {time, prompts}
   const sessionPrompts = new Map();
   const models = new Map();
-  const tools = new Map();
+  const monthly = Object.fromEntries(sources.map(s => [s.id, Array(12).fill(0)]));
+  const projects = new Set();
+  const wordCounts = new Map(extraWords);
+  let wordPrompts = 0;
+  let wordTotal = 0;
+  let oneWord = 0;
+  let linesSince = null;
   const commands = new Map();
   let polite = 0;
   let subagents = 0;
@@ -129,6 +137,14 @@ export async function summarize(events, { year, now = Date.now(), sources, warni
       src.has.add('prompts');
       const d = new Date(e.time);
       hours[d.getHours()]++;
+      monthly[e.source][d.getMonth()]++;
+      if (e.project) projects.add(e.project);
+      if (e.words != null) {
+        wordPrompts++;
+        wordTotal += e.words;
+        if (e.oneWord) oneWord++;
+      }
+      for (const w of e.terms ?? []) wordCounts.set(w, (wordCounts.get(w) ?? 0) + 1);
       weekdays[(d.getDay() + 6) % 7]++;
       const key = dayNumber(d);
       const day = days.get(key) ?? { time: new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), prompts: 0 };
@@ -147,9 +163,10 @@ export async function summarize(events, { year, now = Date.now(), sources, warni
     if (e.model) {
       src.has.add('models');
       if (e.kind === 'reply' || e.kind === 'usage') {
-        const m = models.get(e.model) ?? { model: e.model, vendor: vendorOf(e.model), replies: 0, tokens: 0 };
+        const m = models.get(e.model) ?? { model: e.model, vendor: vendorOf(e.model), replies: 0, tokens: 0, split: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 } };
         if (e.kind === 'reply') m.replies++;
         m.tokens += e.tokens ?? 0;
+        for (const k in m.split) m.split[k] += e.tokenSplit?.[k] ?? 0;
         models.set(e.model, m);
       }
     }
@@ -157,12 +174,11 @@ export async function summarize(events, { year, now = Date.now(), sources, warni
       src.has.add('tools');
       for (const raw of e.tools) {
         if (SUBAGENT_TOOLS.has(raw)) subagents++;
-        const name = toolName(raw);
-        if (name) tools.set(name, (tools.get(name) ?? 0) + 1);
       }
     }
     if (e.linesAdded != null || e.linesRemoved != null) {
       src.has.add('lines');
+      linesSince = Math.min(linesSince ?? Infinity, e.time);
       linesAdded += e.linesAdded ?? 0;
       linesRemoved += e.linesRemoved ?? 0;
     }
@@ -190,6 +206,8 @@ export async function summarize(events, { year, now = Date.now(), sources, warni
     .sort((a, b) => b.weight - a.weight)
     .slice(0, 12);
 
+  const topWords = [...wordCounts].sort((a, b) => b[1] - a[1]).slice(0, 50);
+
   return {
     year,
     through,
@@ -204,21 +222,29 @@ export async function summarize(events, { year, now = Date.now(), sources, warni
       linesAdded,
       linesRemoved,
       assistants: sourceStats.length,
+      projects: projects.size,
     },
     sources: sourceStats,
+    monthly,
     hours,
     weekdays,
     peakHour: argMax(hours),
     peakWeekday: argMax(weekdays),
     rhythm,
     models: topModels,
-    tools: [...tools].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count).slice(0, 8),
+    linesSince,
+    cost: estimateCost([...models.values()]),
+    tokenEquivalent: tokenEquivalent(sum(sourceStats, 'tokens')),
+    topWords,
     subagents,
     fun: {
       polite,
       topCommand: topEntry(commands),
       busiestDay: busiest ? { time: busiest.time, prompts: busiest.prompts } : null,
       longestSession: longest ? { prompts: longest } : null,
+      oneWordShare: wordPrompts ? oneWord / wordPrompts : 0,
+      avgWords: wordPrompts ? Math.round((wordTotal / wordPrompts) * 10) / 10 : 0,
+      topWord: topWords[0] ? { word: topWords[0][0], count: topWords[0][1] } : null,
     },
     warnings,
   };

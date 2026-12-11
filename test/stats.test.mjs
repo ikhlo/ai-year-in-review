@@ -47,7 +47,7 @@ test('streak, active days, busiest day and longest session use prompts only', as
   assert.equal(s.totals.tokens, 5);
 });
 
-test('rhythm, models, vendors, tools and subagents', async () => {
+test('rhythm, models, vendors and subagents', async () => {
   const prompts = [23, 23, 1, 14].map(h => ({ source: 'a', kind: 'prompt', time: at(2026, 4, 1, h) }));
   const replies = [
     { source: 'a', kind: 'reply', time: at(2026, 4, 1), model: 'claude-opus-5', tokens: 10, tools: ['Agent', 'Task', 'Bash', 'exec', 'SubagentHandback', 'mcp__x__y'] },
@@ -58,9 +58,7 @@ test('rhythm, models, vendors, tools and subagents', async () => {
   assert.equal(s.rhythm, 'night owl');
   assert.deepEqual(s.models.map(m => m.vendor).sort(), ['Anthropic', 'OpenAI', 'Other']);
   assert.equal(s.subagents, 2);
-  assert.equal(s.tools.find(t => t.name === 'Shell').count, 2);
-  assert.equal(s.tools.find(t => t.name === 'Subagent').count, 2);
-  assert.ok(!s.tools.some(t => /Handback|mcp__/.test(t.name)));
+  assert.equal(s.tools, undefined);
 });
 
 test('usage events add tokens but are not replies; models are ranked by weight', async () => {
@@ -96,4 +94,62 @@ test('a session event with an id is counted once, one without an id still counts
   ];
   const s = await summarize(events, opts);
   assert.equal(s.totals.sessions, 3);
+});
+
+const p = (source, m, d, extra = {}) => ({ source, kind: 'prompt', time: at(2026, m, d), ...extra });
+const june = { ...opts, now: at(2026, 6, 15) };
+
+test('monthly sums per source and leaves future months 0', async () => {
+  const s = await summarize([p('a', 3, 2), p('a', 5, 2)], june);
+  const want = Array(12).fill(0);
+  want[2] = 1;
+  want[4] = 1;
+  assert.deepEqual(s.monthly.a, want);
+});
+
+test('projects count once across sources', async () => {
+  const s = await summarize([p('a', 3, 2, { project: 'abc' }), p('b', 3, 3, { project: 'abc' }), p('a', 3, 4)], opts);
+  assert.equal(s.totals.projects, 1);
+});
+
+test('top word merges extraWords', async () => {
+  const s = await summarize([p('a', 3, 2, { terms: ['deploy'] }), p('a', 3, 3, { terms: ['deploy'] })],
+    { ...opts, extraWords: [['deploy', 3], ['fix', 4]] });
+  assert.deepEqual(s.fun.topWord, { word: 'deploy', count: 5 });
+  assert.deepEqual(s.topWords[0], ['deploy', 5]);
+  assert.equal((await summarize([p('a', 3, 2)], opts)).fun.topWord, null);
+});
+
+test('oneWordShare and avgWords', async () => {
+  const words = [1, 3, 4, 4];
+  const s = await summarize(words.map((w, i) => p('a', 3, 2 + i, { words: w, oneWord: w === 1 })), opts);
+  assert.equal(s.fun.oneWordShare, 0.25);
+  assert.equal(s.fun.avgWords, 3);
+});
+
+test('token equivalent picks the largest ladder entry <= total', async () => {
+  const big = await summarize([{ source: 'a', kind: 'reply', time: at(2026, 3, 1), tokens: 6e9 }], opts);
+  assert.match(big.tokenEquivalent.label, /Wikipedia/);
+  assert.ok(big.tokenEquivalent.times >= 1);
+  const tiny = await summarize([{ source: 'a', kind: 'reply', time: at(2026, 3, 1), tokens: 10 }], opts);
+  assert.equal(tiny.tokenEquivalent, null);
+});
+
+test('linesSince is the first lines event', async () => {
+  const s = await summarize([
+    { source: 'a', kind: 'reply', time: at(2026, 5, 1), linesAdded: 1 },
+    { source: 'a', kind: 'reply', time: at(2026, 3, 1), linesRemoved: 2 },
+    { source: 'a', kind: 'reply', time: at(2026, 2, 1) },
+  ], opts);
+  assert.equal(s.linesSince, at(2026, 3, 1));
+});
+
+test('model split and cost sum tokenSplit', async () => {
+  const split = { input: 1000, output: 500, cacheRead: 0, cacheWrite: 0 };
+  const s = await summarize([
+    { source: 'a', kind: 'reply', time: at(2026, 3, 1), model: 'claude-opus-4-5', tokens: 1500, tokenSplit: split },
+    { source: 'a', kind: 'reply', time: at(2026, 3, 2), model: 'claude-opus-4-5', tokens: 1500, tokenSplit: split },
+  ], opts);
+  assert.deepEqual(s.models[0].split, { input: 2000, output: 1000, cacheRead: 0, cacheWrite: 0 });
+  assert.ok(s.cost === null || s.cost.totalTokens === 3000);
 });
