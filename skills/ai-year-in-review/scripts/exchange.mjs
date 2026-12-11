@@ -6,6 +6,8 @@ import { yearRange } from './events.mjs';
 export const FORMAT = 'ai-year-in-review/events';
 export const VERSION = 2;
 const TOP_WORDS = 50;
+const WORD = /^[\p{L}\p{N}'’-]{1,30}$/u;
+const MAX_COUNT = 1e9;
 const KINDS = new Set(['prompt', 'reply', 'session', 'usage']);
 const DAY_MS = 864e5;
 
@@ -17,7 +19,7 @@ const opaque = (host, source, session) =>
 function cleanEvent(e, session) {
   if (!e || typeof e.source !== 'string' || !KINDS.has(e.kind) || !Number.isFinite(e.time)) return undefined;
   const out = { source: e.source, kind: e.kind, time: e.time };
-  for (const key of ['model', 'command']) if (typeof e[key] === 'string') out[key] = e[key];
+  for (const key of ['model', 'command']) if (typeof e[key] === 'string') out[key] = e[key].slice(0, 64);
   for (const key of ['tokens', 'linesAdded', 'linesRemoved']) if (Number.isFinite(e[key])) out[key] = e[key];
   if (Array.isArray(e.tools)) out.tools = e.tools.filter(t => typeof t === 'string');
   if (e.polite === true) out.polite = true;
@@ -36,11 +38,12 @@ function cleanEvent(e, session) {
  * @param {{year:number, label:string, sources:{id:string,label:string,surface:string}[], events:object[]}} input
  * @returns the document to write: events limited to the year (plus a day of slack for time zones).
  */
-export function buildExport({ year, label, sources, events }) {
+export function buildExport({ year, label, sources, events, extraWords = [] }) {
   const { start, end } = yearRange(year);
   const used = new Set();
   const clean = [];
   const counts = new Map();
+  for (const [w, n] of extraWords) counts.set(w, (counts.get(w) ?? 0) + n);
   for (const e of events) {
     if (!(e.time >= start - DAY_MS && e.time <= end + DAY_MS)) continue;
     const c = cleanEvent(e, e.session != null ? opaque(label, e.source, String(e.session)) : undefined);
@@ -50,7 +53,7 @@ export function buildExport({ year, label, sources, events }) {
     clean.push(c);
   }
   return {
-    format: FORMAT, version: VERSION, year, host: label,
+    format: FORMAT, version: VERSION, year, host: String(label).slice(0, 40),
     sources: sources.filter(s => used.has(s.id)).map(({ id, label: l, surface }) => ({ id, label: l, surface })),
     events: clean,
     topWords: [...counts].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, TOP_WORDS),
@@ -71,7 +74,9 @@ export function loadExport(file, year) {
   if (!Array.isArray(doc.events) || !Array.isArray(doc.sources)) throw new Error(`${file} is damaged (no events list).`);
   const events = doc.events.map(e => cleanEvent(e, typeof e?.session === 'string' ? e.session : undefined)).filter(Boolean);
   const topWords = Array.isArray(doc.topWords)
-    ? doc.topWords.filter(w => Array.isArray(w) && typeof w[0] === 'string' && Number.isFinite(w[1]) && w[1] >= 0).map(([word, n]) => [word, n])
+    ? doc.topWords
+      .filter(w => Array.isArray(w) && typeof w[0] === 'string' && WORD.test(w[0]) && Number.isFinite(w[1]) && w[1] >= 0)
+      .slice(0, TOP_WORDS).map(([word, n]) => [word, Math.min(n, MAX_COUNT)])
     : [];
-  return { host: String(doc.host ?? 'laptop'), sources: doc.sources.filter(s => s && typeof s.id === 'string'), events, topWords };
+  return { host: String(doc.host ?? 'laptop').slice(0, 40), sources: doc.sources.filter(s => s && typeof s.id === 'string').map(s => ({ ...s, label: String(s.label ?? s.id).slice(0, 40) })), events, topWords };
 }

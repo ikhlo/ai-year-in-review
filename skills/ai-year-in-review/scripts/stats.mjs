@@ -111,7 +111,8 @@ export async function summarize(events, { year, now = Date.now(), sources, warni
   const models = new Map();
   const monthly = Object.fromEntries(sources.map(s => [s.id, Array(12).fill(0)]));
   const projects = new Set();
-  const wordCounts = new Map(extraWords);
+  const wordCounts = new Map();
+  for (const [w, n] of extraWords) wordCounts.set(w, (wordCounts.get(w) ?? 0) + n);
   let wordPrompts = 0;
   let wordTotal = 0;
   let oneWord = 0;

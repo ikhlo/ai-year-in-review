@@ -85,7 +85,7 @@ async function main() {
       try {
         const events = [];
         for await (const e of everything()) events.push(e);
-        const doc = buildExport({ year, label: values.label ?? 'laptop', sources, events });
+        const doc = buildExport({ year, label: values.label ?? 'laptop', sources, events, extraWords: merged.flatMap(m => m.topWords) });
         writeFileSync(resolve(values.export), JSON.stringify(doc), { flag: 'wx' });
         for (const message of warnings) console.warn('warning: ' + message);
         console.log(`Saved ${doc.events.length} events from ${doc.sources.length} source(s) to ${values.export}. It holds counts only, no prompt text.`);

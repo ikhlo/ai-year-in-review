@@ -107,3 +107,27 @@ test('round trip keeps project, words, tokenSplit; bad values dropped', () => {
   assert.equal(r.events[2].tokenSplit, undefined);
   assert.deepEqual(r.topWords, [['x', 1]]);
 });
+
+test('untrusted strings are capped and bad words dropped', () => {
+  const doc = buildExport({ year: 2026, label: 'b', sources, events: [{ source: 'codex', kind: 'prompt', time: T, model: 'm'.repeat(200) }] });
+  doc.host = 'h'.repeat(100);
+  doc.sources[0].label = 'l'.repeat(100);
+  doc.topWords = [['a'.repeat(31), 1], ['two words', 1], ['ok', 5e12], ...Array.from({ length: 60 }, (_, i) => [`w${i}`, 1])];
+  const r = loadExport(save(doc), 2026);
+  assert.equal(r.events[0].model.length, 64);
+  assert.equal(r.host.length, 40);
+  assert.equal(r.sources[0].label.length, 40);
+  assert.equal(r.topWords.length, 50);
+  assert.deepEqual(r.topWords[0], ['ok', 1e9]);
+  assert.ok(!r.topWords.some(([w]) => w.includes(' ') || w.length > 30));
+});
+
+test('merged words are summed, and carried into a new export', async () => {
+  const mk = n => loadExport(save({ ...buildExport({ year: 2026, label: 'b', sources, events: [] }), topWords: [['page', n]] }), 2026);
+  const extra = [...mk(3).topWords, ...mk(4).topWords];
+  const stats = await summarize([{ source: 'codex', kind: 'prompt', time: T, words: 2, terms: ['page'] }],
+    { year: 2026, now: Date.UTC(2026, 11, 1), sources, extraWords: extra });
+  assert.equal(stats.fun.topWord.count, 8);
+  const doc = buildExport({ year: 2026, label: 'b', sources, events: [{ source: 'codex', kind: 'prompt', time: T, terms: ['page'] }], extraWords: extra });
+  assert.deepEqual(doc.topWords, [['page', 8]]);
+});
