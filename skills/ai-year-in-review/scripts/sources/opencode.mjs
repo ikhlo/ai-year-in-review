@@ -11,11 +11,11 @@ export const surface = 'cli';
 
 const dataDir = ctx => join(ctx.env.XDG_DATA_HOME || join(ctx.home, '.local', 'share'), 'opencode');
 
-/** Folds one part into the per-message summary. Text is inspected for flags only, never kept. */
-function foldPart(part, acc) {
+/** Folds one part into the per-message summary. Prompt text is kept in memory only, to count words; never written. */
+function foldPart(part, acc, role) {
   if (part?.type === 'tool' && typeof part.tool === 'string') acc.tools.push(part.tool);
   else if (part?.type === 'text' && typeof part.text === 'string' && !part.synthetic) {
-    acc.text.push(part.text);
+    if (role === 'user') acc.text.push(part.text);
     if (isPolite(part.text)) acc.polite = true;
     acc.command ??= slashCommand(part.text);
   }
@@ -73,7 +73,7 @@ function* legacyEvents(root, ctx, seen) {
       }
       if (seen.has(info.id)) continue;
       const parts = newParts();
-      for (const partFile of jsonFiles(join(root, 'storage', 'part', String(info.id)))) foldPart(readJson(partFile), parts);
+      for (const partFile of jsonFiles(join(root, 'storage', 'part', String(info.id)))) foldPart(readJson(partFile), parts, info.role);
       const ev = toEvent(info, sessionId, parts);
       if (!ev) continue;
       seen.add(info.id);
@@ -102,10 +102,12 @@ function* dbEvents(db, ctx, seen) {
     ctx.warn('OpenCode database layout not recognised; skipped');
     return;
   }
+  const roles = new Map();
+  for (const row of db.prepare('SELECT id, data FROM message').iterate()) roles.set(row.id, parse(row.data)?.role);
   const parts = new Map();
   for (const row of db.prepare('SELECT message_id, data FROM part').iterate()) {
     const acc = parts.get(row.message_id) ?? newParts();
-    foldPart(parse(row.data), acc);
+    foldPart(parse(row.data), acc, roles.get(row.message_id));
     parts.set(row.message_id, acc);
   }
   const timeColumn = columns('message').includes('time_created') ? ', time_created' : '';

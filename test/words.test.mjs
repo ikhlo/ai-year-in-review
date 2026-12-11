@@ -15,6 +15,17 @@ test('french accents kept, stop words removed', () => {
 test('one word prompt', () => {
   assert.deepEqual(pick(wordStats('  continue '), ['words', 'oneWord']), { words: 1, oneWord: true });
 });
+test('apostrophes and contractions split like hyphens', () => {
+  const t = wordStats("J'ai lancé l'application, don’t worry it's fine").terms;
+  for (const w of ['application', 'lancé', 'worry', 'fine']) assert.ok(t.includes(w), w);
+  assert.ok(t.every(w => !/['’]/.test(w)));
+  assert.ok(!t.includes('don'));
+});
+test('a huge single token is not quadratic', () => {
+  const start = performance.now();
+  wordStats('a'.repeat(80000));
+  assert.ok(performance.now() - start < 100);
+});
 test('empty prompt has no words', () => {
   assert.deepEqual(wordStats(''), { words: 0, oneWord: false, terms: [] });
 });
@@ -22,4 +33,5 @@ test('projectId ignores home prefix and trailing slash, no path in output', () =
   assert.equal(projectId('/Users/a/Projects/foo/', '/Users/a'), projectId('/home/b/Projects/foo', '/home/b'));
   assert.match(projectId('/Users/a/Projects/foo', '/Users/a'), /^[0-9a-f]{12}$/);
   assert.equal(projectId('', '/Users/a'), undefined);
+  assert.equal(projectId('C:\\Users\\a\\p', 'C:\\Users\\a'), projectId('/x/p', '/x'));
 });

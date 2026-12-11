@@ -33,6 +33,7 @@ const check = events => {
   assert.deepEqual(events[1].tools, ['bash']);
   for (const e of events) {
     assert.equal(e.source, id);
+    if (e.kind === 'prompt') assert.deepEqual(e.terms, ['secret']);
     assert.ok(!JSON.stringify(e, (k, v) => (k === 'terms' ? undefined : v)).includes('secret'));
   }
 };

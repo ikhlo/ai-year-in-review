@@ -55,11 +55,11 @@ export function slashCommand(text) {
 /** 12-hex hash of a folder relative to home, so the same project matches across machines. Never returns the path. */
 export function projectId(path, home) {
   if (typeof path !== 'string') return undefined;
-  const trim = p => p.replace(/[\\/]+$/, '');
+  const trim = p => p.replace(/\\/g, '/').replace(/\/+$/, '');
   const full = trim(path);
   const base = trim(home ?? '');
-  const rel = base && (full === base || full.startsWith(base + '/') || full.startsWith(base + '\\')) ? full.slice(base.length) : full;
-  const key = rel.replace(/^[\\/]+/, '');
+  const rel = base && (full === base || full.startsWith(base + '/')) ? full.slice(base.length) : full;
+  const key = rel.replace(/^\/+/, '');
   return key ? createHash('sha256').update(key).digest('hex').slice(0, 12) : undefined;
 }
 
