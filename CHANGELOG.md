@@ -6,7 +6,7 @@
 - OpenCode source (experimental): legacy JSON storage and the SQLite database.
 - GitHub Copilot CLI source (experimental). The VS Code source is now labelled "Copilot (VS Code)".
 - Several computers: `--export FILE` saves one computer's events, `--merge FILE` adds them to another's total.
-- Real assistant logos on the cover, crew, models and coverage slides.
+- Real assistant logos on the cover, crew, models and coverage slides. Claude Code, Codex and Gemini CLI use their own product logos; the models slide uses the maker's logo.
 
 ### Changed
 - New slide design: light editorial style with Inter and Pixelify Sans, flat panels and one blue accent, replacing the pastel clay look.
