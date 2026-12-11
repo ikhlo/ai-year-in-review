@@ -57,7 +57,7 @@ export async function slidesHtml(stats) {
   const [template, inter, pixel, logoUrls] = await Promise.all([
     readFile(join(ASSETS, 'slides.html'), 'utf8'),
     readFile(join(ASSETS, 'fonts', 'Inter.ttf')),
-    readFile(join(ASSETS, 'fonts', 'PixelifySans.ttf')),
+    readFile(join(ASSETS, 'fonts', 'Jersey15.ttf')),
     logos(),
   ]);
   // JSON inside a <script>: escape '<' so no value can close the tag.

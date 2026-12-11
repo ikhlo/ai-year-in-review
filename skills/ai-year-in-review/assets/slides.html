@@ -6,7 +6,7 @@
 <title>AI Year in Review</title>
 <style>
   @font-face { font-family: Inter; src: url("{{INTER}}") format("truetype"); font-weight: 100 900; }
-  @font-face { font-family: Pixelify; src: url("{{PIXEL}}") format("truetype"); font-weight: 400 700; }
+  @font-face { font-family: Jersey; src: url("{{PIXEL}}") format("truetype"); size-adjust: 112%; }
   @page { size: 1080px 1350px; margin: 0; }
   :root {
     --paper: #fdfcfc;
@@ -45,7 +45,7 @@
   .top { display: flex; justify-content: space-between; align-items: center; font: 24px/1 var(--mono); letter-spacing: .02em; color: var(--dust); margin-bottom: 92px; }
   h1 { font-size: 200px; line-height: .96; letter-spacing: -.045em; }
   h2 { font-size: 96px; line-height: 1.04; letter-spacing: -.035em; max-width: 880px; text-wrap: balance; }
-  .px { font-family: Pixelify, var(--mono); font-weight: 400; font-size: 1.05em; letter-spacing: 0; }
+  .px { font-family: Jersey, var(--mono); font-weight: 400; font-size: 1.05em; letter-spacing: .02em; }
   .lede { margin-top: 32px; font-size: 36px; line-height: 1.45; color: var(--ash); max-width: 880px; text-wrap: balance; }
   .lede b { color: var(--ink); font-weight: 450; }
   .fill { flex: 1; min-height: 0; }
@@ -216,7 +216,7 @@ const REPO = 'github.com/ikhlo/ai-year-in-review';
 const LOGO_OF = {
   'claude-code': 'claudecode-color', 'claude-ai': 'claude-color', codex: 'codex-color', chatgpt: 'openai',
   'gemini-cli': 'geminicli-color', 'gemini-web': 'gemini-color', cursor: 'cursor', copilot: 'githubcopilot',
-  'copilot-cli': 'githubcopilot', antigravity: 'antigravity-color', opencode: 'opencode',
+  'copilot-cli': 'githubcopilot', antigravity: 'antigravity-color', opencode: 'opencode', 'claude-cowork': 'claude-color',
 };
 const VENDOR_LOGO = { Anthropic: 'claude-color', OpenAI: 'openai', Google: 'gemini-color' };
 const SURFACES = { cli: 'Terminal', ide: 'Code editor', desktop: 'Desktop app', web: 'Web chat' };
