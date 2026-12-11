@@ -35,7 +35,7 @@ It also works from Codex, Gemini CLI or any agent that can run a command. Point 
 
 ## Run it yourself
 
-You need Node.js 22.15 or newer (22.5 works too, without Codex's compressed sessions) and Chrome, Chromium, Edge or Brave. There is nothing to install.
+You need Node.js 22.15 or newer (22.5 works too, without Codex's compressed sessions) and Chrome, Chromium, Edge or Brave. There is nothing to install, and no AI runs: the Claude Code skill only runs this same command for you.
 
 ```sh
 git clone --depth 1 https://github.com/ikhlo/ai-year-in-review.git
