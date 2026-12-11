@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { countLines, isPolite, projectId, readJsonl, slashCommand, toMs, walk } from '../events.mjs';
-import { wordStats } from '../words.mjs';
+import { promptWords } from '../words.mjs';
 
 export const id = 'claude-code';
 export const label = 'Claude Code';
@@ -44,7 +44,7 @@ async function* prompts(dir, home, warn) {
     const command = slashCommand(row.display);
     if (command && SKIPPED_COMMANDS.has(command)) continue;
     const project = projectId(row.project, home);
-    yield { source: SOURCE, kind: 'prompt', time, command, polite: isPolite(row.display), session: row.sessionId, ...wordStats(row.display), project };
+    yield { source: SOURCE, kind: 'prompt', time, command, polite: isPolite(row.display), session: row.sessionId, ...promptWords(row.display), project };
   }
 }
 

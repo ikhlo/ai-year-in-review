@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isPolite, slashCommand, toMs } from '../events.mjs';
-import { wordStats } from '../words.mjs';
+import { promptWords } from '../words.mjs';
 
 export const id = 'opencode';
 export const label = 'OpenCode';
@@ -40,7 +40,7 @@ function toEvent(info, session, parts) {
   const time = toMs(info?.time?.created);
   if (!Number.isFinite(time)) return undefined;
   if (info.role === 'user') {
-    const ev = { source: id, kind: 'prompt', time, session, ...wordStats(parts.text.join('\n')) };
+    const ev = { source: id, kind: 'prompt', time, session, ...promptWords(parts.text.join('\n')) };
     if (parts.polite) ev.polite = true;
     if (parts.command) ev.command = parts.command;
     return ev;

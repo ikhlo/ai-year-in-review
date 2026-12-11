@@ -4,7 +4,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { isPolite, slashCommand, toMs } from '../events.mjs';
-import { wordStats } from '../words.mjs';
+import { promptWords } from '../words.mjs';
 
 export const id = 'copilot-cli';
 export const label = 'Copilot CLI';
@@ -66,7 +66,7 @@ function* fileEvents(items, session) {
     if (!role || !Number.isFinite(time)) continue;
     if (role === 'user') {
       const body = typeof data?.content === 'string' ? data.content : '';
-      const ev = { source: id, kind: 'prompt', time, session, ...wordStats(body) };
+      const ev = { source: id, kind: 'prompt', time, session, ...promptWords(body) };
       if (isPolite(body)) ev.polite = true;
       const command = slashCommand(body);
       if (command) ev.command = command;

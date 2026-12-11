@@ -38,3 +38,9 @@ export function wordStats(text) {
     .filter(w => w.length >= 3 && !STOP_WORDS.has(w) && !CODE_WORDS.has(w));
   return { words: found.length, oneWord: found.length === 1, terms };
 }
+
+/** Word fields to spread onto a prompt event: none when the text holds no words, so averages skip it. */
+export function promptWords(text) {
+  const stats = wordStats(text);
+  return stats.words > 0 ? stats : {};
+}

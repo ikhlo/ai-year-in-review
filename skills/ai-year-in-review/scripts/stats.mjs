@@ -139,7 +139,7 @@ export async function summarize(events, { year, now = Date.now(), sources, warni
       hours[d.getHours()]++;
       monthly[e.source][d.getMonth()]++;
       if (e.project) projects.add(e.project);
-      if (e.words != null) {
+      if (e.words > 0) {
         wordPrompts++;
         wordTotal += e.words;
         if (e.oneWord) oneWord++;

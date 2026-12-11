@@ -124,6 +124,6 @@ test('word stats count only what was typed, not attachments or references', asyn
   writeFileSync(join(dir, 'rollout-e.jsonl'), jsonl([userMsg(iso(9), wrapped), userMsg(iso(10), refOnly)]));
   const { events } = await collect(home);
   assert.equal(events.length, 2);
-  assert.deepEqual(events.map(e => e.words), [2, 0]);
+  assert.deepEqual(events.map(e => e.words), [2, undefined]);
   assert.deepEqual(events[0].terms, ['fix', 'layout']);
 });

@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { basename, join } from 'node:path';
 import { isPolite, projectId, readJsonl, slashCommand, toMs, walk } from '../events.mjs';
-import { wordStats } from '../words.mjs';
+import { promptWords } from '../words.mjs';
 
 export const id = 'codex';
 export const label = 'Codex';
@@ -56,7 +56,7 @@ function typedText(text) {
 }
 
 function promptEvent(time, text, session, project) {
-  return { source: SOURCE, kind: 'prompt', time, command: slashCommand(text), polite: isPolite(text), session, ...wordStats(typedText(text)), project };
+  return { source: SOURCE, kind: 'prompt', time, command: slashCommand(text), polite: isPolite(text), session, ...promptWords(typedText(text)), project };
 }
 
 /** Reads one rollout file into events. Prefers explicit user_message events over response_item messages. */

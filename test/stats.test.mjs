@@ -127,6 +127,13 @@ test('oneWordShare and avgWords', async () => {
   assert.equal(s.fun.avgWords, 3);
 });
 
+test('prompts with zero words do not change avgWords or oneWordShare', async () => {
+  const events = [p('a', 3, 2, { words: 2 }), p('a', 3, 3, { words: 0, oneWord: false })];
+  const s = await summarize(events, opts);
+  assert.equal(s.fun.avgWords, 2);
+  assert.equal(s.fun.oneWordShare, 0);
+});
+
 test('token equivalent picks the largest ladder entry <= total', async () => {
   const big = await summarize([{ source: 'a', kind: 'reply', time: at(2026, 3, 1), tokens: 6e9 }], opts);
   assert.match(big.tokenEquivalent.label, /Wikipedia/);
