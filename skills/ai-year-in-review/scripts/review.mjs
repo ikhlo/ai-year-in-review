@@ -22,9 +22,12 @@ const HELP = `node review.mjs [options]
   --browser PATH     Chrome, Chromium or Edge to draw with
   --stats FILE       Draw from a saved stats JSON instead of scanning (for previews)
   --save-stats FILE  Also save the computed stats JSON (aggregates only, no prompt text)
+  --no-cost          Leave out the API cost estimate
+  --no-persona       Leave out the persona slide
+  --no-top-word      Leave out your favorite word (the only text on the slides)
 
 Several computers: run --export on each other computer, copy the files over, then pass them with --merge.
-Everything is read locally. The slides contain counts, model and tool names only.`;
+Everything is read locally. The slides contain counts, model names and your favorite word only (--no-top-word hides it).`;
 
 /** Runs each source in turn; a source that crashes is reported and skipped, never fatal. */
 async function* allEvents(jobs, warn) {
@@ -42,7 +45,8 @@ async function main() {
     options: {
       year: { type: 'string' }, out: { type: 'string' }, import: { type: 'string', multiple: true },
       only: { type: 'string' }, export: { type: 'string' }, label: { type: 'string' }, merge: { type: 'string', multiple: true }, browser: { type: 'string' }, stats: { type: 'string' },
-      'save-stats': { type: 'string' }, help: { type: 'boolean', short: 'h' },
+      'save-stats': { type: 'string' },
+      'no-cost': { type: 'boolean' }, 'no-persona': { type: 'boolean' }, 'no-top-word': { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
     },
   });
   if (values.help) return console.log(HELP);
@@ -104,9 +108,13 @@ async function main() {
     if (!stats.sources.length) {
       throw new Error(`No AI assistant history found for ${year}. Check the year, or add a web export with --import.`);
     }
-    if (values['save-stats']) {
-      writeFileSync(values['save-stats'], JSON.stringify(stats, null, 2), { flag: 'wx' });
-    }
+  }
+  delete stats.topWords;
+  if (values['no-cost']) stats.cost = null;
+  if (values['no-persona']) stats.persona = null;
+  if (values['no-top-word'] && stats.fun) stats.fun.topWord = null;
+  if (values['save-stats']) {
+    writeFileSync(values['save-stats'], JSON.stringify(stats, null, 2), { flag: 'wx' });
   }
 
   for (const s of stats.sources) {

@@ -2,7 +2,7 @@
 
 How many prompts did you send to AI this year? Which assistant got most of them? What hour do you code with an agent? How many times did you say please?
 
-This tool reads the history that your AI assistants keep on your computer and turns it into a **carousel of up to 8 slides** (1080 × 1350 PNG files plus one PDF), ready for LinkedIn or Instagram.
+This tool reads the history that your AI assistants keep on your computer and turns it into a **carousel of up to 10 slides** (1080 × 1350 PNG files plus one PDF), ready for LinkedIn or Instagram.
 
 <p align="center">
   <img src="docs/preview/slide-01.png" width="260" alt="Cover slide: My 2026 with AI, with the logo of each assistant">
@@ -59,6 +59,25 @@ The slides go into `./ai-year-in-review-YYYY/`.
 | `--browser PATH` | Use a specific Chromium browser. |
 | `--save-stats FILE` | Also save the numbers as JSON. It holds counts only, never prompt text. |
 | `--stats FILE` | Draw slides from a saved JSON instead of scanning. |
+| `--no-cost` | Leave out the API cost estimate. |
+| `--no-persona` | Leave out the persona slide. |
+| `--no-top-word` | Hide your favorite word, the only text the slides show. |
+| `--help`, `-h` | Show the options. |
+
+## What's in the carousel
+
+1. Cover with the logo of each assistant
+2. Your crew: share of prompts per assistant
+3. Your year, month by month
+4. Volume and cost: prompts, tokens (with the API-price equivalent) and projects
+5. Hours: when you prompt
+6. Models you used
+7. Code: lines changed, for the period covered
+8. Fun facts: please count, favorite command, favorite word, busiest day
+9. Your persona
+10. Coverage of what was read, and a prompt to make your own
+
+Cost is shown as "≈ $X at API prices". It is an estimate from list prices for the tokens counted, never money you spent: subscriptions and cached context make the real bill very different. The persona is a playful label picked from your two strongest habits (`--no-persona` hides it). The favorite word is the word you type most in prompts (`--no-top-word` hides it).
 
 ## What it reads
 
@@ -110,8 +129,8 @@ Claude Code deletes its transcripts after 30 days by default. Your prompts survi
 ## Privacy
 
 - **It all runs locally.** It sends nothing over the network, and the browser runs headless with networking features turned off.
-- **Prompt text is never stored or shown.** It is only read to spot "please / thanks / merci" and slash command names.
-- **The slides show counts, dates, your time zone's city, model names, tool names and your top slash command.** They never show project names, file paths or conversation titles.
+- **Prompt text is never stored.** It is only read to spot "please / thanks / merci", slash command names and word counts. The only text shown is your favorite word; `--no-top-word` hides it.
+- **The slides show counts, dates, your time zone's city, model names, your top slash command and your favorite word.** They never show project names, file paths or conversation titles.
 - **Token totals include cached context**, so they are much larger than what you are billed. Local counts are not a bill.
 
 ## How it is built

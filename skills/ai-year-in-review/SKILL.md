@@ -1,11 +1,11 @@
 ---
 name: ai-year-in-review
-description: Build a shareable "my year with AI" carousel (up to 8 PNG slides + a PDF) from the person's local AI assistant history — Claude Code, Codex, Gemini CLI, OpenCode, Cursor, GitHub Copilot (VS Code and CLI), Antigravity — plus optional ChatGPT, claude.ai or Gemini web exports. Use for an AI year in review, annual AI recap, coding-assistant wrapped, or "how much did I use AI this year".
+description: Build a shareable "my year with AI" carousel (up to 10 PNG slides + a PDF) from the person's local AI assistant history — Claude Code, Codex, Gemini CLI, OpenCode, Cursor, GitHub Copilot (VS Code and CLI), Antigravity — plus optional ChatGPT, claude.ai or Gemini web exports. Use for an AI year in review, annual AI recap, coding-assistant wrapped, or "how much did I use AI this year".
 ---
 
 # AI Year in Review
 
-Run this on the computer that holds the person's AI assistant history. Everything stays local; the slides only carry counts, model names and tool names.
+Run this on the computer that holds the person's AI assistant history. Everything stays local; the slides only carry counts, model names and the person's favorite word.
 
 1. Pick the year (default: the current one) and an output folder that does not exist yet, in the person's working directory, e.g. `./ai-year-in-review-2026`.
 2. Check the runtime: Node.js 22.15 or newer (22.5 works without compressed Codex sessions) (`node --version`) and Chrome, Chromium, Edge or Brave. With an older Node and network access, `npx --yes node@24` runs the same script.
@@ -21,11 +21,14 @@ Run this on the computer that holds the person's AI assistant history. Everythin
    - `--only claude-code,codex`
    - `--browser /path/to/chrome`
    - `--merge FILE` (repeatable): add an export from another computer (see below).
+   - `--no-cost`: hide the API cost estimate. Offer it if the person does not want to show a dollar figure.
+   - `--no-persona`: hide the persona slide.
+   - `--no-top-word`: hide the favorite word, the only text from prompts on the slides. Offer it before they share publicly.
 
 4. Show the slides inline (Read each PNG) and give the folder link. Then summarise in the person's language:
    - Which assistants were found.
    - Any `warning:` lines, in plain words.
-   - That token totals include cached context, so they are not a bill.
+   - That token totals include cached context, and the cost is an estimate at API list prices (not money spent).
    - If Claude Code was found, that it deletes transcripts after 30 days by default, so token and tool counts only cover what is left. Setting `"cleanupPeriodDays": 400` in `~/.claude/settings.json` keeps next year complete.
 
 5. More than one computer: on the other computer run `node scripts/review.mjs --export ~/laptop-b.json --label laptop-b` (no browser needed, same `--year`). Ask the person to copy the file over (AirDrop, USB), then add `--merge /path/to/laptop-b.json` to the step 3 command. The file has counts only, no prompt text or paths.

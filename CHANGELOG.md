@@ -7,9 +7,22 @@
 - GitHub Copilot CLI source (experimental). The VS Code source is now labelled "Copilot (VS Code)".
 - Several computers: `--export FILE` saves one computer's events, `--merge FILE` adds them to another's total.
 - Real assistant logos on the cover, crew, models and coverage slides. Claude Code, Codex and Gemini CLI use their own product logos; the models slide uses the maker's logo.
+- Year chart slide: prompts month by month.
+- Persona slide: a playful label from your two strongest habits.
+- Token equivalent and an "≈ $X at API prices" cost estimate, never presented as money spent.
+- Project count.
+- Prompt word stats and your favorite word.
+- A prompt to make your own carousel on the last slide.
+- `--no-cost`, `--no-persona` and `--no-top-word` flags.
+- Export format v2 carries word and token details; v1 files still load.
 
 ### Changed
 - New slide design: light editorial style with Inter and Pixelify Sans, flat panels and one blue accent, replacing the pastel clay look.
+- The code slide drops the tool list and shows the period covered.
+- Export format is now v2; v1 files still load.
+
+### Fixed
+- Lines changed and tools are no longer presented as the whole year.
 
 ## [0.1.0] - 2026-12-11
 
