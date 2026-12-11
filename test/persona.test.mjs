@@ -64,3 +64,66 @@ test('older stats without word fields still get a clean persona', () => {
   assert.ok(p.proofs.length >= 2 && p.proofs.length <= 3);
   assert.ok(p.proofs.every(line => /\d/.test(line) && !/NaN|undefined|Infinity/.test(line)), p.proofs.join(' | '));
 });
+
+/** A light user: every trait sits just above its baseline. Peaks at `peakHour` and `peakDay` (0 = Monday). */
+const light = (peakHour, peakDay) => {
+  const hours = Array(24).fill(0);
+  Object.assign(hours, { 21: 12, 22: 10, 23: 6, 0: 4, 1: 2, 5: 2, 6: 4, 7: 4, 8: 4 }); // 17% night, 7% early
+  for (const h of [9, 10, 11, 14, 15, 16]) hours[h] = 20;
+  hours[peakHour] += 32;
+  const weekdays = [30, 30, 30, 30, 36, 22, 22]; // 22% weekend
+  weekdays[peakDay] += 30;
+  weekdays[(peakDay + 1) % 5] -= 30;
+  return base({
+    hours, weekdays,
+    totals: { prompts: 200, activeDays: 130, longestStreak: 9, assistants: 2 },
+    sources: [{ id: 'a', label: 'A', prompts: 172, share: 0.86 }, { id: 'b', label: 'B', prompts: 28, share: 0.14 }],
+    subagents: 12,
+    fun: { polite: 6, oneWordShare: 0.12, avgWords: 22, busiestDay: { time: 0, prompts: 5 } },
+  });
+};
+
+test('a light user gets a shape-based title and strong proofs', () => {
+  const p = persona(light(14, 1));
+  assert.doesNotMatch(p.title, /Steady|Builder/);
+  assert.ok(p.proofs.length >= 2 && p.proofs.length <= 3, p.proofs.join(' | '));
+  for (const line of p.proofs) {
+    const share = line.match(/(\d+)%/);
+    assert.ok(!share || Number(share[1]) >= 5, line);
+  }
+});
+
+test('two light users with different shapes get different titles', () => {
+  assert.notEqual(persona(light(14, 1)).title, persona(light(10, 3)).title);
+});
+
+test('the noun never comes from the opposite trait or repeats the adjective', () => {
+  const nightAndEarly = base({
+    hours: spread(100, [22, 23, 0, 1, 2, 22, 23, 0, 6, 7]),
+    weekdays: [15, 15, 15, 15, 10, 15, 15],
+  });
+  const p = persona(nightAndEarly);
+  assert.equal(p.adjective, 'Nocturnal');
+  assert.equal(p.noun, 'Weekend Warrior');
+
+  const loyalAndPolyglot = base({
+    sources: [{ id: 'a', label: 'A', prompts: 100, share: 1 }, ...['b', 'c'].map(id => ({ id, label: id, prompts: 30, share: 0.3 }))],
+    fun: { ...base().fun, polite: 4 },
+  });
+  const q = persona(loyalAndPolyglot);
+  assert.equal(q.adjective, 'Loyal');
+  assert.notEqual(q.noun, 'Polyglot');
+  assert.ok(!q.noun.split(' ').includes(q.adjective));
+});
+
+test('share claims need at least 50 prompts', () => {
+  const s = base({ totals: { ...base().totals, prompts: 40, longestStreak: 12 }, weekdays: [0, 0, 0, 0, 0, 20, 20], hours: spread(40, [10]) });
+  const p = persona(s);
+  assert.ok(p.proofs.every(line => !line.includes('%')), p.proofs.join(' | '));
+  assert.ok(p.proofs.length >= 2);
+});
+
+test('missing subagents and streak fields never throw', () => {
+  const s = base({ subagents: undefined, totals: { prompts: 100 } });
+  assert.doesNotThrow(() => persona(s));
+});
