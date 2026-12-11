@@ -16,22 +16,24 @@ This tool reads the history that your AI assistants keep on your computer and tu
   <em>Example made with fictional data.</em>
 </p>
 
-## Make yours with Claude Code
+## Make yours
 
-Paste this into Claude Code:
+Paste this into your favorite coding agent (Claude Code, Codex, Gemini CLI, Cursor, Copilot, OpenCode, Antigravity...):
 
 ```text
 Use https://github.com/ikhlo/ai-year-in-review to make my AI year in review from my local history and show me the slides.
 ```
 
-Or install it as a plugin, then ask "make my AI year in review":
+The agent clones the repo, reads `skills/ai-year-in-review/SKILL.md` and runs one command. It reads the history of every assistant on your computer, not only its own.
+
+In Claude Code you can also install it as a plugin, then ask "make my AI year in review":
 
 ```text
 /plugin marketplace add ikhlo/ai-year-in-review
 /plugin install ai-year-in-review@ai-year-in-review
 ```
 
-It also works from Codex, Gemini CLI or any agent that can run a command. Point it at `skills/ai-year-in-review/SKILL.md`.
+No agent? Run the command yourself, see below.
 
 ## Run it yourself
 
