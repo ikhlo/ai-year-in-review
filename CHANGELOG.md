@@ -22,6 +22,7 @@
 - Export format is now v2; v1 files still load.
 
 ### Fixed
+- Tiny shares show "<1%" instead of "0%", and the persona says "assistants used regularly" so it no longer contradicts the cover count.
 - Lines changed and tools are no longer presented as the whole year.
 - The cost note now shows whenever some models could not be priced, and Gemini CLI tokens are priced.
 - The lines period starts where every source has data, so it no longer over-claims.

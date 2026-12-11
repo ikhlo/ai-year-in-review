@@ -227,7 +227,7 @@ const n = x => Math.round(x).toLocaleString('en-US');
 const day = t => { const d = new Date(t); return `${MONTHS[d.getMonth()]} ${d.getDate()}`; };
 const shortDay = t => { const d = new Date(t); return `${MONTHS[d.getMonth()].slice(0, 3)} ${d.getDate()}`; };
 const hourName = h => h === 0 ? 'Midnight' : h === 12 ? 'Noon' : h < 12 ? `${h} am` : `${h - 12} pm`;
-const pct = x => `${Math.round(x * 100)}%`;
+const pct = x => (x > 0 && x < 0.005 ? "<1%" : `${Math.round(x * 100)}%`);
 const money = x => (x >= 100 ? `$${n(x)}` : `$${x.toFixed(2)}`);
 const SERIES = ['var(--blue)', 'var(--ink)', '#8f8981', '#c9c3bb', '#9dbcff', '#e4dfd9'];
 

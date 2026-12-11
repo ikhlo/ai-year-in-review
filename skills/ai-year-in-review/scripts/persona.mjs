@@ -68,7 +68,7 @@ const TRAITS = [
     id: 'polyglot', opposite: 'loyal',
     adjective: 'Polyglot', noun: 'Polyglot',
     score: s => above(inRotation(s), 2, 5),
-    proof: s => `${inRotation(s)} assistants in rotation`,
+    proof: s => `${inRotation(s)} assistants used regularly`,
   },
   {
     id: 'relentless',
