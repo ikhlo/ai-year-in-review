@@ -23,6 +23,7 @@
 - Export format is now v2; v1 files still load.
 
 ### Fixed
+- The rhythm badge on the hours slide no longer shows a dark box around it in the PDF.
 - The go-to command now counts built-in commands like `/rewind` and `/resume` (not plumbing like `/exit`), and Antigravity CLI commands. They still do not count as prompts.
 - Tiny shares show "<1%" instead of "0%", and the persona says "assistants used regularly" so it no longer contradicts the cover count.
 - Lines changed and tools are no longer presented as the whole year.
