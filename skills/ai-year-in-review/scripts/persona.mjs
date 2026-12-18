@@ -55,7 +55,7 @@ const TRAITS = [
   {
     adjective: 'Delegating', noun: 'Delegator',
     score: s => above((s.subagents ?? 0) / (s.totals.prompts || 1), 0.05, 0.5),
-    proof: s => `${num(s.subagents ?? 0)} tasks handed to subagents`,
+    proof: s => `${num(s.subagents ?? 0)} jobs handed to subagents`,
   },
   {
     // One tool is common, so even full loyalty only reaches 0.5.

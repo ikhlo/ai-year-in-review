@@ -170,11 +170,13 @@ export async function summarize(events, { year, now = Date.now(), sources, warni
     if (e.model) {
       src.has.add('models');
       if (e.kind === 'reply' || e.kind === 'usage') {
-        const m = models.get(e.model) ?? { model: e.model, vendor: vendorOf(e.model), replies: 0, tokens: 0, split: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 } };
+        // Copilot CLI and OpenCode write claude-opus-5.5, Claude Code claude-opus-5-5: one model, one price.
+        const id = /^claude-/.test(e.model) ? e.model.replaceAll('.', '-') : e.model;
+        const m = models.get(id) ?? { model: id, vendor: vendorOf(id), replies: 0, tokens: 0, split: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 } };
         if (e.kind === 'reply') m.replies++;
         m.tokens += e.tokens ?? 0;
         for (const k in m.split) m.split[k] += e.tokenSplit?.[k] ?? 0;
-        models.set(e.model, m);
+        models.set(id, m);
       }
     }
     if (e.tools) {

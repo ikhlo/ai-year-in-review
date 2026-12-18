@@ -360,13 +360,15 @@ function build(s) {
     for (const m of s.models) vendors[m.vendor] = (vendors[m.vendor] ?? 0) + m.weight;
     const all = Object.values(vendors).reduce((a, b) => a + b, 0) || 1;
     const order = Object.entries(vendors).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    // A listed maker always shows at least its top model, even past the chip limit.
+    const chipsOf = v => { const c = shown.filter(m => m.vendor === v); return c.length ? c : s.models.filter(m => m.vendor === v).slice(0, 1); };
     add('models', 'var(--paper)', `
       <h2>The models doing the work</h2>
       <p class="lede">Grouped by maker. Bigger means used more.</p>
       <div class="vendors">${order.map(([v, c], i) => `
         <div class="vendor${i === 0 ? ' lead' : ''}">
           <header>${logo(VENDOR_LOGO[v], v)}<span class="maker">${esc(v)}</span><b class="px">${c / all < 0.005 ? '&lt;1%' : pct(c / all)}</b></header>
-          <div class="chips">${shown.filter(m => m.vendor === v).map(m => `<span class="chip${m === shown[0] ? ' first' : ''}" style="font-size:${Math.round(22 + 12 * Math.sqrt(m.weight / most))}px">${esc(modelName(m.model))}</span>`).join('')}</div>
+          <div class="chips">${chipsOf(v).map(m => `<span class="chip${m === shown[0] ? ' first' : ''}" style="font-size:${Math.round(22 + 12 * Math.sqrt(m.weight / most))}px">${esc(modelName(m.model))}</span>`).join('')}</div>
         </div>`).join('')}</div>`);
   }
 

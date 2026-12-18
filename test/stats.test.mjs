@@ -186,3 +186,13 @@ test('linesSince ignores zero-line events and uses the latest source start', asy
   ], opts);
   assert.equal(s.linesSince, at(2026, 5, 1));
 });
+
+test('dotted and dashed Claude ids count as one model', async () => {
+  const events = [
+    { source: 'a', kind: 'reply', time: at(2026, 4, 1), model: 'claude-opus-5-5', tokens: 10 },
+    { source: 'b', kind: 'reply', time: at(2026, 4, 1), model: 'claude-opus-5.5', tokens: 5 },
+    { source: 'b', kind: 'reply', time: at(2026, 4, 1), model: 'gpt-6.2-sol', tokens: 1 },
+  ];
+  const s = await summarize(events, opts);
+  assert.deepEqual(s.models.map(m => [m.model, m.replies, m.tokens]), [['claude-opus-5-5', 2, 15], ['gpt-6.2-sol', 1, 1]]);
+});
